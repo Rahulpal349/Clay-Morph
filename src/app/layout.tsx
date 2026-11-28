@@ -1,0 +1,77 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import "./globals.css";
+import { SITE_CONFIG } from "@/config/site.config";
+import { ClayProvider } from "@/components/providers/ClayProvider";
+import { DesktopNavbar } from "@/components/layout/DesktopNavbar";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { Footer } from "@/components/layout/Footer";
+
+const nunito = localFont({
+  src: "../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2",
+  weight: "200 1000",
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.url),
+  title: {
+    default: `${SITE_CONFIG.name} — Free, Fast Everyday Calculators & Converters`,
+    template: `%s`,
+  },
+  description: SITE_CONFIG.description,
+  openGraph: {
+    title: `${SITE_CONFIG.name} — Free, Fast Everyday Calculators & Converters`,
+    description: SITE_CONFIG.description,
+    url: SITE_CONFIG.url,
+    siteName: SITE_CONFIG.name,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_CONFIG.name,
+    description: SITE_CONFIG.description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F3FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#131124" },
+  ],
+};
+
+// Synchronizes saved theme before paint to prevent light/dark flash on reload
+const THEME_INIT_SCRIPT = `
+  try {
+    if (localStorage.getItem('claytools:theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={nunito.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="antialiased selection:bg-[#7C5CFC]/20 selection:text-[#4F32D6]">
+        <ClayProvider>
+          <div className="relative flex min-h-screen flex-col">
+            <DesktopNavbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <MobileBottomNav />
+          </div>
+        </ClayProvider>
+      </body>
+    </html>
+  );
+}
