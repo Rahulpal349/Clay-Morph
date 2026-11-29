@@ -7,21 +7,21 @@ import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 const TRUTHS = [
+  "Kaunsi Bollywood movie dialogue tumhara permanent group-chat joke hai?",
+  "Ek cheez jo mummy se chhupa ke online order ki ho aur abhi bhi yaad ho?",
+  "Agar ek weekend trip bina kisi cancel ke final ho, Goa ya Manali?",
   "What is one tiny habit you secretly take pride in?",
   "Which song do you replay 10 times when nobody is around?",
   "What was the funniest misunderstanding you've ever been part of?",
-  "If you could relive one single day purely for the food, which day would it be?",
-  "What skill looks effortless to you now that used to intimidate you?",
-  "What movie always puts you in a good mood instantly?",
 ];
 
 const DARES = [
-  "Speak in an enthusiastic sports-commentator voice for your next two sentences!",
-  "Do 10 celebratory jumping jacks right now!",
+  "Speak in dramatic Bollywood villain style for your next 2 sentences!",
+  "Hum the first 10 seconds of your favorite Hindi/retro anthem right now!",
+  "Speak in an enthusiastic cricket-commentator voice for 15 seconds!",
   "Balance on one foot for 15 seconds without smiling.",
-  "Compliment the person sitting closest to you in the most dramatic way possible.",
-  "Try spelling your full name backward out loud in 10 seconds.",
-  "Send a completely random upbeat emoji to a friend right now.",
+  "Compliment the person sitting closest to you in dramatic filmi shayari mode.",
+  "Send a completely random Chai emoji ☕ to your best friend's chat right now.",
 ];
 
 export default function TruthOrDare() {

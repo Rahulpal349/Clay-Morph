@@ -7,30 +7,52 @@ import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-const MEALS = [
-  { name: "Crispy Masala Dosa & Chutney", emoji: "🥞", tag: "veg", vibe: "Light & comforting" },
-  { name: "Wood-Fired Margherita Pizza", emoji: "🍕", tag: "veg", vibe: "Crowd favorite" },
-  { name: "Spiced Paneer Tikka Bowl", emoji: "🥗", tag: "veg", vibe: "High protein" },
-  { name: "Creamy Garlic Butter Ramen", emoji: "🍜", tag: "all", vibe: "Warm noodle comfort" },
-  { name: "Grilled Lemon Herb Chicken & Rice", emoji: "🍗", tag: "all", vibe: "Balanced fuel" },
-  { name: "Street-Style Tacos & Salsa", emoji: "🌮", tag: "all", vibe: "Zesty & fun" },
-  { name: "Avocado Sourdough Toast & Smoothie", emoji: "🥑", tag: "vegan", vibe: "Fresh brunch pick" },
-  { name: "Chickpea Coconut Curry with Naan", emoji: "🍛", tag: "vegan", vibe: "Rich & aromatic" },
+const MEALS: Array<{
+  name: string;
+  emoji: string;
+  tag: "veg" | "vegan" | "all";
+  cuisine: "indian" | "global";
+  vibe: string;
+}> = [
+  { name: "Crispy Masala Dosa & Coconut Chutney", emoji: "🥞", tag: "veg", cuisine: "indian", vibe: "Crispy & South Indian classic" },
+  { name: "Spiced Paneer Tikka & Dal Makhani", emoji: "🍛", tag: "veg", cuisine: "indian", vibe: "Rich North Indian comfort" },
+  { name: "Street-Style Mumbai Pav Bhaji", emoji: "🥘", tag: "veg", cuisine: "indian", vibe: "Buttery & tangy evening fuel" },
+  { name: "Rajma Chawal with Boondi Raita", emoji: "🍚", tag: "veg", cuisine: "indian", vibe: "Pure Sunday homemade comfort" },
+  { name: "Pani Puri / Golgappe Chaat", emoji: "🫓", tag: "vegan", cuisine: "indian", vibe: "Spicy, tangy & unstoppable" },
+  { name: "Chole Bhature with Pickle", emoji: "🍲", tag: "veg", cuisine: "indian", vibe: "Weekend cheat-meal icon" },
+  { name: "Aloo Paratha with Dahi & Pickle", emoji: "🫓", tag: "veg", cuisine: "indian", vibe: "Breakfast of champions" },
+  { name: "Hyderabadi Dum Biryani & Mirchi Ka Salan", emoji: "🍗", tag: "all", cuisine: "indian", vibe: "Fragrant royal feast" },
+  { name: "Wood-Fired Margherita Pizza", emoji: "🍕", tag: "veg", cuisine: "global", vibe: "Crowd favorite" },
+  { name: "Creamy Garlic Butter Ramen", emoji: "🍜", tag: "all", cuisine: "global", vibe: "Warm noodle comfort" },
+  { name: "Street-Style Tacos & Salsa", emoji: "🌮", tag: "all", cuisine: "global", vibe: "Zesty & fun" },
+  { name: "Avocado Sourdough Toast & Smoothie", emoji: "🥑", tag: "vegan", cuisine: "global", vibe: "Fresh brunch pick" },
 ];
 
 export default function WhatToEat() {
   const [diet, setDiet] = useState<"all" | "veg" | "vegan">("all");
+  const [cuisine, setCuisine] = useState<"indian" | "global" | "all">("indian");
   const { index: rawIdx, drawNext } = useShuffleDeck(MEALS.length, "what-to-eat");
   const [rollKey, setRollKey] = useState(0);
 
+  const getFilteredIndices = (
+    nextDiet: "all" | "veg" | "vegan",
+    nextCuisine: "indian" | "global" | "all"
+  ) => {
+    const out: number[] = [];
+    MEALS.forEach((m, i) => {
+      const okDiet =
+        nextDiet === "all" ||
+        (nextDiet === "veg" && (m.tag === "veg" || m.tag === "vegan")) ||
+        (nextDiet === "vegan" && m.tag === "vegan");
+      const okCuisine = nextCuisine === "all" || m.cuisine === nextCuisine;
+      if (okDiet && okCuisine) out.push(i);
+    });
+    return out.length > 0 ? out : MEALS.map((_, i) => i);
+  };
+
   const poolIndices = useMemo(
-    () =>
-      diet === "all"
-        ? MEALS.map((_, i) => i)
-        : diet === "veg"
-          ? MEALS.map((m, i) => (m.tag === "veg" || m.tag === "vegan" ? i : -1)).filter((i) => i !== -1)
-          : MEALS.map((m, i) => (m.tag === "vegan" ? i : -1)).filter((i) => i !== -1),
-    [diet]
+    () => getFilteredIndices(diet, cuisine),
+    [diet, cuisine]
   );
 
   const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
@@ -38,45 +60,78 @@ export default function WhatToEat() {
 
   const rollMeal = () => {
     setRollKey((k) => k + 1);
-    drawNext(diet === "all" ? undefined : poolIndices);
+    drawNext(poolIndices);
   };
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
       <ClayCard className="md:col-span-5 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
-          Dietary Preference
+          Food Preferences
         </h2>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: "all", label: "Everything" },
-              { id: "veg", label: "Vegetarian" },
-              { id: "vegan", label: "Vegan" },
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => {
-                setDiet(opt.id);
-                const nextPool =
-                  opt.id === "all"
-                    ? undefined
-                    : opt.id === "veg"
-                      ? MEALS.map((m, i) => (m.tag === "veg" || m.tag === "vegan" ? i : -1)).filter((i) => i !== -1)
-                      : MEALS.map((m, i) => (m.tag === "vegan" ? i : -1)).filter((i) => i !== -1);
-                drawNext(nextPool);
-              }}
-              className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-xs font-extrabold ${
-                diet === opt.id
-                  ? "bg-[#6D4AF6] text-white"
-                  : "bg-[#F4F1FF] text-[#4F4A6D] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+
+        <div className="space-y-2">
+          <p className="text-xs font-extrabold text-[#615B80] uppercase dark:text-[#B4AED6]">
+            Cuisine Style
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "indian", label: "🇮🇳 Indian / Desi" },
+                { id: "global", label: "🌍 Global" },
+                { id: "all", label: "✨ All" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setCuisine(opt.id);
+                  setRollKey((k) => k + 1);
+                  drawNext(getFilteredIndices(diet, opt.id));
+                }}
+                className={`min-h-9 cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold ${
+                  cuisine === opt.id
+                    ? "bg-[#6D4AF6] text-white"
+                    : "bg-[#F4F1FF] text-[#4F4A6D] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-extrabold text-[#615B80] uppercase dark:text-[#B4AED6]">
+            Diet
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "all", label: "Everything" },
+                { id: "veg", label: "Vegetarian" },
+                { id: "vegan", label: "Vegan" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setDiet(opt.id);
+                  setRollKey((k) => k + 1);
+                  drawNext(getFilteredIndices(opt.id, cuisine));
+                }}
+                className={`min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-xs font-extrabold ${
+                  diet === opt.id
+                    ? "bg-[#6D4AF6] text-white"
+                    : "bg-[#F4F1FF] text-[#4F4A6D] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <ClayButton onClick={rollMeal} className="w-full" withArrow>
@@ -91,6 +146,11 @@ export default function WhatToEat() {
         <ResultCard
           title="Today's Food Recommendation"
           copyText={current.name}
+          badge={
+            <span className="rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#5537DF] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+              {current.cuisine === "indian" ? "🇮🇳 Desi Cravings" : "🌍 Global"}
+            </span>
+          }
           primaryDisplay={
             <div key={rollKey} className="animate-tile-pop flex items-center gap-3">
               <span className="text-4xl" aria-hidden="true">{current.emoji}</span>

@@ -6,14 +6,14 @@ import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 
 const DILEMMAS = [
+  { a: "Free unlimited Masala Chai & Samosas at every corner ☕", b: "Zero traffic jams in Mumbai/Bengaluru forever 🚦" },
+  { a: "Surprise ₹2,000 note inside an old winter jacket pocket 💵", b: "Window seat on every Indian Railway & flight trip 🚆" },
+  { a: "Eat only Home Rajma Chawal for a month 🍚", b: "Eat only Street Pani Puri & Chaat for a month 🫓" },
+  { a: "Always score VIP seats for every IPL & World Cup match 🏏", b: "Unlock unlimited Goa + Leh Ladakh trips with zero leaves deducted 🏔️" },
   { a: "Free unlimited flights forever ✈️", b: "Free gourmet meals everywhere forever 🍽️" },
   { a: "Speak & understand every language fluently 🗣️", b: "Play every musical instrument expertly 🎸" },
   { a: "Always wake up 100% rested on 5 hours of sleep 😴", b: "Never wait in any line or traffic ever again 🚗" },
   { a: "Live in a cozy mountain cabin with fast Wi-Fi 🏔️", b: "Live in a sleek seaside penthouse overlooking the ocean 🌊" },
-  { a: "Know the answer to any trivia question 🧠", b: "Have uncanny luck finding great deals & surprises 🍀" },
-  { a: "Own a pause button for real-life awkward moments ⏸️", b: "Own an instant rewind button for the last 60 seconds ⏪" },
-  { a: "Travel 100 years into the future as a tourist 🚀", b: "Visit 200 years in the past with fluent local language 🏛️" },
-  { a: "Have free super-speed everywhere on foot 👟", b: "Teleport only to places you can see or visited before ✨" },
 ];
 
 export default function WouldYouRather() {
