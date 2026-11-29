@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Trophy } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { useLocalState } from "@/lib/useLocalState";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
@@ -16,15 +17,15 @@ const CHALLENGES = [
 ];
 
 export default function DailyChallengeGenerator() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(CHALLENGES.length, "daily-challenge");
   const [completedCount, setCompletedCount] = useLocalState("claytools:challenge_wins", 0);
   const [doneThisOne, setDoneThisOne] = useState(false);
 
-  const current = CHALLENGES[idx];
+  const current = CHALLENGES[idx] ?? CHALLENGES[0];
 
   const rollNext = () => {
     setDoneThisOne(false);
-    setIdx((p) => (p + 1) % CHALLENGES.length);
+    drawNext();
   };
 
   const completeIt = () => {

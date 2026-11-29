@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 
@@ -10,18 +11,21 @@ const DILEMMAS = [
   { a: "Always wake up 100% rested on 5 hours of sleep 😴", b: "Never wait in any line or traffic ever again 🚗" },
   { a: "Live in a cozy mountain cabin with fast Wi-Fi 🏔️", b: "Live in a sleek seaside penthouse overlooking the ocean 🌊" },
   { a: "Know the answer to any trivia question 🧠", b: "Have uncanny luck finding great deals & surprises 🍀" },
+  { a: "Own a pause button for real-life awkward moments ⏸️", b: "Own an instant rewind button for the last 60 seconds ⏪" },
+  { a: "Travel 100 years into the future as a tourist 🚀", b: "Visit 200 years in the past with fluent local language 🏛️" },
+  { a: "Have free super-speed everywhere on foot 👟", b: "Teleport only to places you can see or visited before ✨" },
 ];
 
 export default function WouldYouRather() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(DILEMMAS.length, "would-you-rather");
   const [choice, setChoice] = useState<"a" | "b" | null>(null);
-  const current = DILEMMAS[idx];
+  const current = DILEMMAS[idx] ?? DILEMMAS[0];
 
   const splitA = 44 + ((idx * 17) % 18);
   const splitB = 100 - splitA;
 
   const next = () => {
-    setIdx((i) => (i + 1) % DILEMMAS.length);
+    drawNext();
     setChoice(null);
   };
 

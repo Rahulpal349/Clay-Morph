@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -27,10 +28,12 @@ export default function TruthOrDare() {
   const [kind, setKind] = useState<"truth" | "dare" | null>(null);
   const [prompt, setPrompt] = useState("");
   const [animKey, setAnimKey] = useState(0);
+  const truthDeck = useShuffleDeck(TRUTHS.length, "tod-truth");
+  const dareDeck = useShuffleDeck(DARES.length, "tod-dare");
 
   const pick = (mode: "truth" | "dare") => {
-    const pool = mode === "truth" ? TRUTHS : DARES;
-    const item = pool[Math.floor(Math.random() * pool.length)];
+    const nextIdx = mode === "truth" ? truthDeck.drawNext() : dareDeck.drawNext();
+    const item = (mode === "truth" ? TRUTHS : DARES)[nextIdx];
     setKind(mode);
     setPrompt(item);
     setAnimKey((k) => k + 1);

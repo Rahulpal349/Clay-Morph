@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Heart } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -16,15 +17,15 @@ const LINES = [
 ];
 
 export default function PickupLineGenerator() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(LINES.length, "pickup-line");
   const [animKey, setAnimKey] = useState(0);
 
   const nextLine = () => {
     setAnimKey((k) => k + 1);
-    setIdx((p) => (p + 1) % LINES.length);
+    drawNext();
   };
 
-  const current = LINES[idx];
+  const current = LINES[idx] ?? LINES[0];
 
   return (
     <div className="grid gap-6 md:grid-cols-12">

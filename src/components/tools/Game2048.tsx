@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Undo2 } from "lucide-react";
 import {
   type MoveDirection,
   canMove2048,
@@ -28,16 +28,30 @@ const TILE_COLORS: Record<number, string> = {
   2048: "bg-gradient-to-br from-[#FDE047] to-[#EA580C] text-white",
 };
 
+const SSR_BOARD = [2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
 export default function Game2048() {
-  const [board, setBoard] = useState<number[]>(() => init2048Board());
+  const [board, setBoard] = useState<number[]>(SSR_BOARD);
   const [score, setScore] = useState(0);
+  const [prevSnap, setPrevSnap] = useState<{ board: number[]; score: number } | null>(
+    null
+  );
   const [bestScore, setBestScore] = useLocalState("claytools:2048_best", 0);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Deal a unique random opening board client-side so every visit varies
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      setBoard(init2048Board());
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   const performMove = useCallback(
     (dir: MoveDirection) => {
       const { next, moved, scoreGained } = move2048Board(board, dir);
       if (!moved) return;
+      setPrevSnap({ board: [...board], score });
       const withSpawn = spawn2048Tile(next);
       const nextScore = score + scoreGained;
       setBoard(withSpawn);
@@ -46,6 +60,13 @@ export default function Game2048() {
     },
     [board, score, bestScore, setBestScore]
   );
+
+  const handleUndo = () => {
+    if (!prevSnap) return;
+    setBoard(prevSnap.board);
+    setScore(prevSnap.score);
+    setPrevSnap(null);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,12 +94,13 @@ export default function Game2048() {
   const reset = () => {
     setBoard(init2048Board());
     setScore(0);
+    setPrevSnap(null);
   };
 
   return (
     <ClayCard className="mx-auto max-w-md space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2.5">
           <div className="rounded-2xl bg-[#F4F1FF] px-3.5 py-1.5 dark:bg-[#1B1735]">
             <p className="text-[10px] font-extrabold text-[#615B80] uppercase dark:text-[#B4AED6]">
               Score
@@ -96,12 +118,20 @@ export default function Game2048() {
             </p>
           </div>
         </div>
-        <ClayButton size="sm" variant="secondary" onClick={reset}>
-          <span className="inline-flex items-center gap-1.5">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Game</span>
-          </span>
-        </ClayButton>
+        <div className="flex gap-2">
+          <ClayButton size="sm" variant="soft" onClick={handleUndo} disabled={!prevSnap}>
+            <span className="inline-flex items-center gap-1">
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Undo</span>
+            </span>
+          </ClayButton>
+          <ClayButton size="sm" variant="secondary" onClick={reset}>
+            <span className="inline-flex items-center gap-1.5">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New</span>
+            </span>
+          </ClayButton>
+        </div>
       </div>
 
       {won2048 && (
@@ -112,7 +142,7 @@ export default function Game2048() {
 
       {gameOver && (
         <div className="animate-tile-pop rounded-2xl bg-[#FFE8F0] p-2.5 text-center text-xs font-black text-[#BE123C] dark:bg-[#462134] dark:text-[#FDA4AF]">
-          No moves remaining! Tap New Game to try again.
+          No moves remaining! Undo or tap New to try again.
         </div>
       )}
 
@@ -149,7 +179,6 @@ export default function Game2048() {
         ))}
       </div>
 
-      {/* Tap direction buttons for quick tablet/mobile play */}
       <div className="mx-auto grid w-44 grid-cols-3 gap-2">
         <div />
         <button

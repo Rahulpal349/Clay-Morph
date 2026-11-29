@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Flame } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -18,11 +19,11 @@ const ROASTS = [
 
 export default function RoastGenerator() {
   const [name, setName] = useState("");
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(ROASTS.length, "roast-gen");
   const [animKey, setAnimKey] = useState(0);
 
   const subject = name.trim() || "Your friend";
-  const line = `${subject} ${ROASTS[idx]}`;
+  const line = `${subject} ${ROASTS[idx] ?? ROASTS[0]}`;
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
@@ -38,7 +39,7 @@ export default function RoastGenerator() {
         />
         <ClayButton
           onClick={() => {
-            setIdx((p) => (p + 1) % ROASTS.length);
+            drawNext();
             setAnimKey((k) => k + 1);
           }}
           className="w-full"

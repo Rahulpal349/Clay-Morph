@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Zap } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -16,19 +17,15 @@ const POWERS = [
 ];
 
 export default function SuperpowerGenerator() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(POWERS.length, "superpower");
   const [pulseKey, setPulseKey] = useState(0);
 
   const reroll = () => {
     setPulseKey((k) => k + 1);
-    setIdx((prev) => {
-      let next = Math.floor(Math.random() * POWERS.length);
-      if (next === prev) next = (prev + 1) % POWERS.length;
-      return next;
-    });
+    drawNext();
   };
 
-  const p = POWERS[idx];
+  const p = POWERS[idx] ?? POWERS[0];
 
   return (
     <div className="grid gap-6 md:grid-cols-12">

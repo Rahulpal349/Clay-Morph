@@ -11,10 +11,17 @@ import {
   getBirthdayFunFacts,
 } from "../fun/date-fun";
 import {
+  WORD_PUZZLES,
   bestTicTacToeAiMove,
   checkTicTacToeWinner,
+  chooseAdaptiveRpsMove,
+  generateMathQuestion,
+  generateProceduralTypingPrompt,
   move2048Board,
+  pickSmartCasualAiMove,
+  scrambleWord,
 } from "../fun/games";
+import { createShuffleBag, pickRandomIndexAvoiding } from "../fun/shuffle-bag";
 import {
   generateColorPalette,
   generateSecretSantaPairs,
@@ -129,5 +136,41 @@ describe("Fun Apps & Game Engines", () => {
     expect(toPigLatin("Hello world")).toBe("Ellohay orldway");
     expect(translateToEmoji("I love pizza", "replace")).toBe("I ❤️ 🍕");
     expect(renderAsciiBanner("HI")).toContain("█");
+  });
+
+  it("provides zero-repeat shuffle bags and adaptive game algorithms", () => {
+    for (let run = 0; run < 15; run++) {
+      const bag = createShuffleBag(10, 3);
+      expect(bag).toHaveLength(10);
+      expect(new Set(bag).size).toBe(10);
+      expect(bag[0]).not.toBe(3);
+      expect(pickRandomIndexAvoiding(5, 2)).not.toBe(2);
+    }
+
+    expect(WORD_PUZZLES.length).toBeGreaterThanOrEqual(45);
+    expect(scrambleWord("PLANET")).not.toBe("PLANET");
+
+    const q1 = generateMathQuestion("medium", 5);
+    const q2 = generateMathQuestion("medium", 5, q1.prompt);
+    expect(q2.prompt).not.toBe(q1.prompt);
+    expect(Number.isInteger(q1.answer)).toBe(true);
+
+    // Repeating "rock" lets the adaptive Markov AI detect the pattern frequently
+    const rockSpam = Array.from({ length: 12 }, () => "rock" as const);
+    let counters = 0;
+    for (let i = 0; i < 40; i++) {
+      if (chooseAdaptiveRpsMove(rockSpam) === "paper") counters++;
+    }
+    expect(counters).toBeGreaterThan(20);
+
+    // Empty board AI varies across corners/center instead of always index 0
+    const emptyPick = bestTicTacToeAiMove(Array(9).fill(null));
+    expect([0, 2, 4, 6, 8]).toContain(emptyPick);
+
+    const casualPick = pickSmartCasualAiMove(Array(9).fill(null));
+    expect(casualPick).toBeGreaterThanOrEqual(0);
+    expect(casualPick).toBeLessThan(9);
+
+    expect(generateProceduralTypingPrompt().split(" ").length).toBeGreaterThan(8);
   });
 });

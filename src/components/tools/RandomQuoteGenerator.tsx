@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Quote } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -13,18 +14,19 @@ const QUOTES = [
   { text: "Do small things with great care and consistency.", author: "ClayTools Daily", topic: "Growth" },
   { text: "A calm mind sees twice as many solutions.", author: "Proverb", topic: "Focus" },
   { text: "Curiosity turns tough bugs into interesting puzzles.", author: "Builder Note", topic: "Craft" },
+  { text: "First solve the problem. Then, write the code.", author: "John Johnson", topic: "Craft" },
 ];
 
 export default function RandomQuoteGenerator() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(QUOTES.length, "random-quote");
   const [animKey, setAnimKey] = useState(0);
 
   const roll = () => {
     setAnimKey((k) => k + 1);
-    setIdx((p) => (p + 1 + Math.floor(Math.random() * 2)) % QUOTES.length);
+    drawNext();
   };
 
-  const q = QUOTES[idx];
+  const q = QUOTES[idx] ?? QUOTES[0];
 
   return (
     <div className="grid gap-6 md:grid-cols-12">

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Baby } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -23,15 +24,23 @@ const NAMES: Array<{ name: string; style: string; origin: string; meaning: strin
 
 export default function BabyNameGenerator() {
   const [style, setStyle] = useState<"all" | "boy" | "girl" | "unisex">("all");
-  const [idx, setIdx] = useState(0);
+  const { index: rawIdx, drawNext } = useShuffleDeck(NAMES.length, "baby-name");
   const [animKey, setAnimKey] = useState(0);
 
-  const pool = style === "all" ? NAMES : NAMES.filter((n) => n.style === style);
-  const current = pool[idx % pool.length];
+  const poolIndices = useMemo(
+    () =>
+      style === "all"
+        ? NAMES.map((_, i) => i)
+        : NAMES.map((n, i) => (n.style === style ? i : -1)).filter((i) => i !== -1),
+    [style]
+  );
+
+  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const current = NAMES[activeIdx] ?? NAMES[0];
 
   const roll = () => {
     setAnimKey((k) => k + 1);
-    setIdx((p) => (p + 1 + Math.floor(Math.random() * 2)) % pool.length);
+    drawNext(style === "all" ? undefined : poolIndices);
   };
 
   return (
@@ -47,7 +56,11 @@ export default function BabyNameGenerator() {
               type="button"
               onClick={() => {
                 setStyle(s);
-                setIdx(0);
+                const nextPool =
+                  s === "all"
+                    ? undefined
+                    : NAMES.map((n, i) => (n.style === s ? i : -1)).filter((i) => i !== -1);
+                drawNext(nextPool);
               }}
               className={`min-h-10 cursor-pointer rounded-full px-3.5 py-1 text-xs font-extrabold capitalize ${
                 style === s

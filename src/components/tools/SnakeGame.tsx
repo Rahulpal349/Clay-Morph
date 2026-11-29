@@ -8,6 +8,13 @@ import { ClayCard } from "@/components/ui/ClayCard";
 
 const GRID = 16;
 type Point = { x: number; y: number };
+type SpeedTier = "chill" | "classic" | "turbo";
+
+const SPEED_BASE: Record<SpeedTier, number> = {
+  chill: 175,
+  classic: 140,
+  turbo: 105,
+};
 
 function randomFood(occupied: Point[]): Point {
   const candidates: Point[] = [];
@@ -25,6 +32,8 @@ export default function SnakeGame() {
   const [bestScore, setBestScore] = useLocalState("claytools:snake_best", 0);
   const [score, setScore] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "gameover">("idle");
+  const [speedTier, setSpeedTier] = useState<SpeedTier>("classic");
+  const [wrapWalls, setWrapWalls] = useState(false);
 
   const snakeRef = useRef<Point[]>([
     { x: 7, y: 8 },
@@ -34,8 +43,15 @@ export default function SnakeGame() {
   const dirRef = useRef<Point>({ x: 1, y: 0 });
   const nextDirRef = useRef<Point>({ x: 1, y: 0 });
   const foodRef = useRef<Point>({ x: 11, y: 8 });
+  const bonusRef = useRef<{ pos: Point; expiresAt: number } | null>(null);
+  const scoreRef = useRef(0);
+  const bestRef = useRef(bestScore);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    bestRef.current = bestScore;
+  }, [bestScore]);
 
   const drawCanvas = useCallback((pulse: number) => {
     const canvas = canvasRef.current;
@@ -46,7 +62,6 @@ export default function SnakeGame() {
     const size = canvas.width;
     const cell = size / GRID;
 
-    // Soft lavender clay board
     ctx.fillStyle = "#F6F3FF";
     ctx.fillRect(0, 0, size, size);
 
@@ -63,7 +78,7 @@ export default function SnakeGame() {
       ctx.stroke();
     }
 
-    // Glowing food apple
+    // Standard pulsing food apple
     const fx = foodRef.current.x * cell + cell / 2;
     const fy = foodRef.current.y * cell + cell / 2;
     const appleRadius = cell * (0.34 + 0.05 * Math.sin(pulse * 0.008));
@@ -72,7 +87,17 @@ export default function SnakeGame() {
     ctx.arc(fx, fy, appleRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rounded clay snake segments
+    // Timed Golden Bonus Berry (+3 pts)
+    if (bonusRef.current) {
+      const bx = bonusRef.current.pos.x * cell + cell / 2;
+      const by = bonusRef.current.pos.y * cell + cell / 2;
+      const br = cell * (0.36 + 0.07 * Math.cos(pulse * 0.012));
+      ctx.fillStyle = "#F59E0B";
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     snakeRef.current.forEach((seg, idx) => {
       const isHead = idx === 0;
       const pad = isHead ? 2 : 3;
@@ -85,6 +110,15 @@ export default function SnakeGame() {
       ctx.fill();
     });
   }, []);
+
+  // Randomize initial preview food placement on client mount
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      foodRef.current = randomFood(snakeRef.current);
+      drawCanvas(0);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [drawCanvas]);
 
   const changeDir = useCallback((nx: number, ny: number) => {
     const cur = dirRef.current;
@@ -101,57 +135,81 @@ export default function SnakeGame() {
     dirRef.current = { x: 1, y: 0 };
     nextDirRef.current = { x: 1, y: 0 };
     foodRef.current = randomFood(snakeRef.current);
+    bonusRef.current = null;
+    scoreRef.current = 0;
     setScore(0);
     setStatus("running");
   };
-
-  useEffect(() => {
-    drawCanvas(0);
-  }, [drawCanvas]);
 
   useEffect(() => {
     if (status !== "running") return;
 
     let rafId = 0;
     let lastStep = performance.now();
+    const baseMs = SPEED_BASE[speedTier];
 
     const stepLoop = (now: number) => {
-      const speedMs = Math.max(85, 145 - Math.floor(score / 3) * 6);
+      if (bonusRef.current && now >= bonusRef.current.expiresAt) {
+        bonusRef.current = null;
+      }
+
+      const speedMs = Math.max(70, baseMs - Math.floor(scoreRef.current / 3) * 5);
       if (now - lastStep >= speedMs) {
         lastStep = now;
         dirRef.current = nextDirRef.current;
         const head = snakeRef.current[0];
-        const nextHead = {
-          x: head.x + dirRef.current.x,
-          y: head.y + dirRef.current.y,
-        };
+        let nextX = head.x + dirRef.current.x;
+        let nextY = head.y + dirRef.current.y;
 
-        const hitWall =
-          nextHead.x < 0 ||
-          nextHead.y < 0 ||
-          nextHead.x >= GRID ||
-          nextHead.y >= GRID;
-        const hitSelf = snakeRef.current.some(
-          (p) => p.x === nextHead.x && p.y === nextHead.y
-        );
-
-        if (hitWall || hitSelf) {
+        if (wrapWalls) {
+          nextX = (nextX + GRID) % GRID;
+          nextY = (nextY + GRID) % GRID;
+        } else if (nextX < 0 || nextY < 0 || nextX >= GRID || nextY >= GRID) {
           setStatus("gameover");
           return;
         }
 
-        const ate =
+        const nextHead = { x: nextX, y: nextY };
+        const hitSelf = snakeRef.current.some(
+          (p) => p.x === nextHead.x && p.y === nextHead.y
+        );
+        if (hitSelf) {
+          setStatus("gameover");
+          return;
+        }
+
+        const ateApple =
           nextHead.x === foodRef.current.x && nextHead.y === foodRef.current.y;
-        const nextSnake = ate
-          ? [nextHead, ...snakeRef.current]
-          : [nextHead, ...snakeRef.current.slice(0, -1)];
+        const ateBonus =
+          bonusRef.current !== null &&
+          nextHead.x === bonusRef.current.pos.x &&
+          nextHead.y === bonusRef.current.pos.y;
+
+        const nextSnake =
+          ateApple || ateBonus
+            ? [nextHead, ...snakeRef.current]
+            : [nextHead, ...snakeRef.current.slice(0, -1)];
         snakeRef.current = nextSnake;
 
-        if (ate) {
-          const nextScore = score + 1;
+        if (ateApple || ateBonus) {
+          const pts = ateBonus ? 3 : 1;
+          const nextScore = scoreRef.current + pts;
+          scoreRef.current = nextScore;
           setScore(nextScore);
-          if (nextScore > bestScore) setBestScore(nextScore);
-          foodRef.current = randomFood(nextSnake);
+          if (nextScore > bestRef.current) setBestScore(nextScore);
+
+          if (ateApple) {
+            foodRef.current = randomFood(nextSnake);
+            if (!bonusRef.current && nextScore % 4 === 0 && Math.random() < 0.75) {
+              bonusRef.current = {
+                pos: randomFood([...nextSnake, foodRef.current]),
+                expiresAt: now + 7000,
+              };
+            }
+          }
+          if (ateBonus) {
+            bonusRef.current = null;
+          }
         }
       }
 
@@ -161,7 +219,7 @@ export default function SnakeGame() {
 
     rafId = window.requestAnimationFrame(stepLoop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [status, score, bestScore, setBestScore, drawCanvas]);
+  }, [status, speedTier, wrapWalls, setBestScore, drawCanvas]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -199,6 +257,36 @@ export default function SnakeGame() {
         </ClayButton>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1.5">
+          {(["chill", "classic", "turbo"] as const).map((tier) => (
+            <button
+              key={tier}
+              type="button"
+              onClick={() => setSpeedTier(tier)}
+              className={`min-h-8 cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold capitalize ${
+                speedTier === tier
+                  ? "bg-[#6D4AF6] text-white"
+                  : "bg-[#F4F1FF] text-[#4F4A6D] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
+              }`}
+            >
+              {tier}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setWrapWalls((w) => !w)}
+          className={`min-h-8 cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold ${
+            wrapWalls
+              ? "bg-[#E4F8EC] text-[#15803D] dark:bg-[#1D3E2E] dark:text-[#86EFAC]"
+              : "bg-[#F4F1FF] text-[#5E597B] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
+          }`}
+        >
+          Portal Walls: {wrapWalls ? "On" : "Off"}
+        </button>
+      </div>
+
       <div
         className="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-3xl border-2 border-[#7C5CFC]/20 shadow-inner touch-none"
         onTouchStart={(e) => {
@@ -224,7 +312,7 @@ export default function SnakeGame() {
               {status === "gameover" ? `Game Over! Score: ${score}` : "Clay Snake"}
             </p>
             <p className="mt-1 text-xs font-bold text-white/90">
-              Swipe, tap arrows below, or use keyboard WASD / Arrows
+              Eat red apples (+1) &amp; golden bonus berries (+3)!
             </p>
             <ClayButton className="mt-4" onClick={startGame} withArrow>
               {status === "gameover" ? "Play Again" : "Play Now"}
@@ -233,7 +321,6 @@ export default function SnakeGame() {
         )}
       </div>
 
-      {/* Touch-friendly D-pad for phones & tablets */}
       <div className="mx-auto grid w-44 grid-cols-3 gap-2">
         <div />
         <button

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Utensils } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -19,21 +20,25 @@ const MEALS = [
 
 export default function WhatToEat() {
   const [diet, setDiet] = useState<"all" | "veg" | "vegan">("all");
-  const [pickIdx, setPickIdx] = useState(0);
+  const { index: rawIdx, drawNext } = useShuffleDeck(MEALS.length, "what-to-eat");
   const [rollKey, setRollKey] = useState(0);
 
-  const pool =
-    diet === "all"
-      ? MEALS
-      : diet === "veg"
-        ? MEALS.filter((m) => m.tag === "veg" || m.tag === "vegan")
-        : MEALS.filter((m) => m.tag === "vegan");
+  const poolIndices = useMemo(
+    () =>
+      diet === "all"
+        ? MEALS.map((_, i) => i)
+        : diet === "veg"
+          ? MEALS.map((m, i) => (m.tag === "veg" || m.tag === "vegan" ? i : -1)).filter((i) => i !== -1)
+          : MEALS.map((m, i) => (m.tag === "vegan" ? i : -1)).filter((i) => i !== -1),
+    [diet]
+  );
 
-  const current = pool[pickIdx % pool.length];
+  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const current = MEALS[activeIdx] ?? MEALS[0];
 
   const rollMeal = () => {
     setRollKey((k) => k + 1);
-    setPickIdx((prev) => (prev + 1 + Math.floor(Math.random() * 3)) % pool.length);
+    drawNext(diet === "all" ? undefined : poolIndices);
   };
 
   return (
@@ -55,7 +60,13 @@ export default function WhatToEat() {
               type="button"
               onClick={() => {
                 setDiet(opt.id);
-                setPickIdx(0);
+                const nextPool =
+                  opt.id === "all"
+                    ? undefined
+                    : opt.id === "veg"
+                      ? MEALS.map((m, i) => (m.tag === "veg" || m.tag === "vegan" ? i : -1)).filter((i) => i !== -1)
+                      : MEALS.map((m, i) => (m.tag === "vegan" ? i : -1)).filter((i) => i !== -1);
+                drawNext(nextPool);
               }}
               className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-xs font-extrabold ${
                 diet === opt.id

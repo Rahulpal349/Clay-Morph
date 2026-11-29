@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Laugh } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -13,16 +14,18 @@ const JOKES = [
   { setup: "Why did the scarecrow win an award?", punchline: "Because he was outstanding in his field!" },
   { setup: "What kind of cheese isn't yours?", punchline: "Nacho cheese!" },
   { setup: "How does a penguin build its house?", punchline: "Igloos it together!" },
+  { setup: "Why do Java developers wear glasses?", punchline: "Because they don't C#!" },
+  { setup: "Why couldn't the bicycle stand up by itself?", punchline: "Because it was two-tired!" },
 ];
 
 export default function RandomJokeGenerator() {
-  const [idx, setIdx] = useState(0);
+  const { index: idx, drawNext } = useShuffleDeck(JOKES.length, "random-joke");
   const [showPunchline, setShowPunchline] = useState(false);
 
-  const joke = JOKES[idx];
+  const joke = JOKES[idx] ?? JOKES[0];
 
   const nextJoke = () => {
-    setIdx((i) => (i + 1) % JOKES.length);
+    drawNext();
     setShowPunchline(false);
   };
 

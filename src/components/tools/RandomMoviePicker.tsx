@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Clapperboard } from "lucide-react";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -19,15 +20,23 @@ const MOVIES = [
 
 export default function RandomMoviePicker() {
   const [genre, setGenre] = useState("All");
-  const [pickIdx, setPickIdx] = useState(0);
+  const { index: rawIdx, drawNext } = useShuffleDeck(MOVIES.length, "movie-picker");
   const [animKey, setAnimKey] = useState(0);
 
-  const pool = genre === "All" ? MOVIES : MOVIES.filter((m) => m.genre === genre);
-  const current = pool[pickIdx % pool.length];
+  const poolIndices = useMemo(
+    () =>
+      genre === "All"
+        ? MOVIES.map((_, i) => i)
+        : MOVIES.map((m, i) => (m.genre === genre ? i : -1)).filter((i) => i !== -1),
+    [genre]
+  );
+
+  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const current = MOVIES[activeIdx] ?? MOVIES[0];
 
   const pickMovie = () => {
     setAnimKey((k) => k + 1);
-    setPickIdx((prev) => (prev + 1 + Math.floor(Math.random() * 3)) % pool.length);
+    drawNext(genre === "All" ? undefined : poolIndices);
   };
 
   return (
@@ -43,7 +52,11 @@ export default function RandomMoviePicker() {
               type="button"
               onClick={() => {
                 setGenre(g);
-                setPickIdx(0);
+                const nextPool =
+                  g === "All"
+                    ? undefined
+                    : MOVIES.map((m, i) => (m.genre === g ? i : -1)).filter((i) => i !== -1);
+                drawNext(nextPool);
               }}
               className={`min-h-10 cursor-pointer rounded-full px-3.5 py-1 text-xs font-extrabold ${
                 genre === g

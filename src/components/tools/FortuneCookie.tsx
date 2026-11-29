@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { FORTUNE_COOKIES } from "@/lib/fun/personality";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -10,7 +11,10 @@ import { ResultCard } from "@/components/ui/ResultCard";
 export default function FortuneCookie() {
   const [cracked, setCracked] = useState(false);
   const [cracking, setCracking] = useState(false);
-  const [fortuneIdx, setFortuneIdx] = useState(0);
+  const { index: fortuneIdx, drawNext } = useShuffleDeck(
+    FORTUNE_COOKIES.length,
+    "fortune-cookie"
+  );
   const [cycle, setCycle] = useState(0);
   const timerRef = useRef<number | null>(null);
 
@@ -29,7 +33,7 @@ export default function FortuneCookie() {
     timerRef.current = window.setTimeout(() => {
       setCracking(false);
       setCracked(true);
-      setFortuneIdx((prev) => (prev + 1 + Math.floor(Math.random() * 4)) % FORTUNE_COOKIES.length);
+      drawNext();
       timerRef.current = null;
     }, 520);
   };
