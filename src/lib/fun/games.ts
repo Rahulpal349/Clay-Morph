@@ -294,7 +294,7 @@ export const WORD_PUZZLES: WordPuzzle[] = [
   { word: "QUANTUM", hint: "Physics at the smallest scale", category: "Science", difficulty: "medium" },
   { word: "HORIZON", hint: "Where sky seems to meet Earth", category: "Nature", difficulty: "medium" },
   { word: "OCTOPUS", hint: "Clever eight-armed sea creature", category: "Animals", difficulty: "medium" },
-  { word: "SYNTHES", hint: "Whoa wait—short for electronic keyboard? Wait: SYMPHONY below", category: "Music", difficulty: "medium" } as never,
+  { word: "CRYSTAL", hint: "Clear symmetrical sparkling mineral", category: "Science", difficulty: "medium" },
   { word: "PYRAMID", hint: "Ancient triangular monument", category: "Travel", difficulty: "medium" },
   { word: "JOURNEY", hint: "Long expedition from place to place", category: "Travel", difficulty: "medium" },
 
@@ -314,7 +314,7 @@ export const WORD_PUZZLES: WordPuzzle[] = [
   { word: "LIGHTNING", hint: "Bright electric bolt tearing storm clouds", category: "Nature", difficulty: "hard" },
   { word: "SATELLITE", hint: "Craft orbiting Earth relaying signals", category: "Space", difficulty: "hard" },
   { word: "KEYBOARD", hint: "Rows of clickable keys for writing code", category: "Tech", difficulty: "hard" },
-].filter((p) => p.word !== "SYNTHES");
+];
 
 /**
  * Scrambles a word selecting the candidate shuffle with fewest letters left
