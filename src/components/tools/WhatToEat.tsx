@@ -55,7 +55,9 @@ export default function WhatToEat() {
     [diet, cuisine]
   );
 
-  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const activeIdx = poolIndices.includes(rawIdx)
+    ? rawIdx
+    : poolIndices[rawIdx % Math.max(1, poolIndices.length)] ?? 0;
   const current = MEALS[activeIdx] ?? MEALS[0];
 
   const rollMeal = () => {

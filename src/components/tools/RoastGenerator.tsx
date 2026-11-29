@@ -55,7 +55,9 @@ export default function RoastGenerator() {
     [style]
   );
 
-  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const activeIdx = poolIndices.includes(rawIdx)
+    ? rawIdx
+    : poolIndices[rawIdx % Math.max(1, poolIndices.length)] ?? 0;
   const subject = name.trim() || (style === "indian" ? "Tera dost" : "Your friend");
   const current = ROASTS[activeIdx] ?? ROASTS[0];
   const line = `${subject} ${current.text}`;

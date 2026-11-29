@@ -39,6 +39,49 @@ export const FUN_UTILITIES_TRACKERS_TOOLS: ToolDefinition[] = [
     relatedSlugs: ["life-in-numbers", "calorie-calculator", "bmi-calculator"],
   },
   {
+    slug: "color-blind-test",
+    name: "Color Blind Test",
+    shortDescription: "Ishihara-style multi-axis dot plates for Protan, Deutan & Tritan awareness",
+    description:
+      "Explore procedurally packed Ishihara-style dot plates testing Red–Green (Protan/Deutan) and Blue–Yellow (Tritan) hue separation with a practice round, real axis scoring, and local-only results. For fun and awareness only, not a medical diagnosis.",
+    category: "health",
+    icon: "👁️",
+    color: "pink",
+    keywords: [
+      "color blind test",
+      "ishihara plates",
+      "protanopia",
+      "deuteranopia",
+      "tritanopia",
+      "vision check",
+    ],
+    component: () => import("@/components/tools/ColorBlindTest"),
+    howItWorks: [
+      "Starts with 1 un-scored Practice Control Plate so you can preview how dotted numerals blend before scored plates.",
+      "Draws 8 procedural Ishihara-style plates via a Web Crypto ShuffleBag across Control, Protan (Red), Deutan (Green), and Tritan (Blue–Yellow) axes.",
+      "Includes an honest 'Unsure' button so you never have to guess randomly, plus a transparent 'How we calculate your score' formula panel.",
+    ],
+    formula: {
+      title: "Multi-Axis Color Accuracy",
+      expression: "Accuracy (%) = (Correct Test Plates ÷ 8) × 100",
+    },
+    faqs: [
+      {
+        question: "Is this an official medical diagnosis?",
+        answer: "No — For fun and awareness only, not a medical diagnosis. Screen calibration, OLED/IPS profiles, and Night Shift blue-light filters significantly alter color perception.",
+      },
+      {
+        question: "How do the dot plates avoid brightness cheating?",
+        answer: "Each procedural plate scatters non-overlapping variable-size circles mixing multiple luminance shades per hue family so shapes emerge from hue rather than dark/light contrast.",
+      },
+      {
+        question: "Where are my test answers stored?",
+        answer: "Strictly in your own browser's localStorage for your personal history — zero vision results leave your device.",
+      },
+    ],
+    relatedSlugs: ["heartbeat-counter", "screen-size-checker", "reaction-time-test"],
+  },
+  {
     slug: "screen-size-checker",
     name: "Screen Size Checker",
     shortDescription: "Live viewport width/height, DPR retina ratio, Tailwind breakpoint & device info",

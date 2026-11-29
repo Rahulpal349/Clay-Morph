@@ -35,7 +35,9 @@ export default function PickupLineGenerator() {
     [vibe]
   );
 
-  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const activeIdx = poolIndices.includes(rawIdx)
+    ? rawIdx
+    : poolIndices[rawIdx % Math.max(1, poolIndices.length)] ?? 0;
   const current = LINES[activeIdx] ?? LINES[0];
 
   const nextLine = () => {

@@ -15,18 +15,24 @@ export function pickRandomIndexAvoiding(length: number, exclude: number | null =
 }
 
 /**
- * Builds a Fisher-Yates shuffled index bag [0..length-1].
- * When length > 1 and `avoidFirst` is provided, guarantees bag[0] !== avoidFirst.
+ * Builds a Fisher-Yates shuffled copy of the given index array (or [0..length-1]).
+ * When list.length > 1 and `avoidFirst` is provided, guarantees result[0] !== avoidFirst.
  */
-export function createShuffleBag(length: number, avoidFirst: number | null = null): number[] {
-  if (length <= 0) return [0];
-  const bag = Array.from({ length }, (_, i) => i);
+export function createShuffleBag(
+  lengthOrList: number | readonly number[],
+  avoidFirst: number | null = null
+): number[] {
+  const bag =
+    typeof lengthOrList === "number"
+      ? Array.from({ length: Math.max(1, lengthOrList) }, (_, i) => i)
+      : [...lengthOrList];
+  if (bag.length === 0) return [0];
   for (let i = bag.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [bag[i], bag[j]] = [bag[j], bag[i]];
   }
-  if (length > 1 && avoidFirst !== null && bag[0] === avoidFirst) {
-    const swapIdx = 1 + Math.floor(Math.random() * (length - 1));
+  if (bag.length > 1 && avoidFirst !== null && bag[0] === avoidFirst) {
+    const swapIdx = 1 + Math.floor(Math.random() * (bag.length - 1));
     [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
   }
   return bag;
@@ -55,9 +61,7 @@ function writeLastSessionIndex(storageKey: string | undefined, idx: number) {
 
 /**
  * SSR-safe zero-repeat shuffle-bag index hook.
- * Starts cleanly at index 0 during SSR build to avoid hydration mismatches,
- * then immediately schedules a client-side shuffled index (avoiding the last seen
- * session index) on mount and cycles through a full Fisher-Yates shuffle bag.
+ * Supports full pools and per-filter subsets (`drawNext(allowedIndices)`) without repeats.
  */
 export function useShuffleDeck(length: number, storageKey?: string) {
   const safeLen = Math.max(1, length);
@@ -65,6 +69,7 @@ export function useShuffleDeck(length: number, storageKey?: string) {
   const bagRef = useRef<number[]>([]);
   const posRef = useRef(0);
   const currentRef = useRef(0);
+  const subsetBagsRef = useRef<Map<string, { bag: number[]; pos: number }>>(new Map());
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
@@ -83,11 +88,21 @@ export function useShuffleDeck(length: number, storageKey?: string) {
   const drawNext = useCallback(
     (allowedIndices?: number[]): number => {
       if (allowedIndices && allowedIndices.length > 0) {
-        const pool =
-          allowedIndices.length > 1
-            ? allowedIndices.filter((i) => i !== currentRef.current)
-            : allowedIndices;
-        const pick = pool[Math.floor(Math.random() * pool.length)] ?? allowedIndices[0];
+        const key = allowedIndices.join(",");
+        let entry = subsetBagsRef.current.get(key);
+        if (!entry) {
+          entry = {
+            bag: createShuffleBag(allowedIndices, currentRef.current),
+            pos: -1,
+          };
+          subsetBagsRef.current.set(key, entry);
+        }
+        entry.pos += 1;
+        if (entry.pos >= entry.bag.length) {
+          entry.bag = createShuffleBag(allowedIndices, currentRef.current);
+          entry.pos = 0;
+        }
+        const pick = entry.bag[entry.pos] ?? allowedIndices[0];
         currentRef.current = pick;
         writeLastSessionIndex(storageKey, pick);
         setIndex(pick);

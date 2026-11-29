@@ -52,7 +52,9 @@ export default function RandomMoviePicker() {
     [origin, genre]
   );
 
-  const activeIdx = poolIndices.includes(rawIdx) ? rawIdx : poolIndices[0] ?? 0;
+  const activeIdx = poolIndices.includes(rawIdx)
+    ? rawIdx
+    : poolIndices[rawIdx % Math.max(1, poolIndices.length)] ?? 0;
   const current = MOVIES[activeIdx] ?? MOVIES[0];
 
   const pickMovie = () => {
