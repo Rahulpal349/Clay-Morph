@@ -10,7 +10,11 @@ export type CategoryId =
   | "converters"
   | "text-tools"
   | "generators"
-  | "helpers";
+  | "helpers"
+  | "games"
+  | "personality"
+  | "pickers"
+  | "trackers";
 
 export type AccentTheme =
   | "lavender"
@@ -166,6 +170,70 @@ export const CATEGORIES: CategoryDefinition[] = [
     badgeText: "text-[#0F766E] dark:text-[#5EEAD4]",
     ringColor: "ring-[#14B8A6]/25",
     glowShadow: "shadow-[0_12px_24px_-10px_rgba(20,184,166,0.3)]",
+  },
+  {
+    id: "games",
+    slug: "games",
+    name: "Quick Games",
+    shortName: "Games",
+    description:
+      "Fast animated browser games including Snake, 2048, Memory Match, Tic Tac Toe, Hangman, Simon Says, and reaction challenges.",
+    emoji: "🎮",
+    theme: "lavender",
+    tileGradient:
+      "from-[#EFEAFF] via-[#E1D8FF] to-[#CEBFFF] dark:from-[#30245E] dark:via-[#281E50] dark:to-[#211742]",
+    badgeBg: "bg-[#ECE8FF] dark:bg-[#2F2859]",
+    badgeText: "text-[#5537DF] dark:text-[#C4B5FD]",
+    ringColor: "ring-[#7C5CFC]/25",
+    glowShadow: "shadow-[0_12px_24px_-10px_rgba(124,92,252,0.35)]",
+  },
+  {
+    id: "personality",
+    slug: "personality",
+    name: "Personality & Fun",
+    shortName: "Predictions",
+    description:
+      "Magic 8 Ball, Fortune Cookie, Daily Horoscope, Name Meaning Finder, Spirit Animal quiz, and compatibility checkers.",
+    emoji: "🔮",
+    theme: "lilac",
+    tileGradient:
+      "from-[#F7E8FF] via-[#EED6FF] to-[#E0BCFF] dark:from-[#3A204E] dark:via-[#301A42] dark:to-[#271436]",
+    badgeBg: "bg-[#F4E8FF] dark:bg-[#3A2252]",
+    badgeText: "text-[#6D28D9] dark:text-[#D8B4FE]",
+    ringColor: "ring-[#A855F7]/25",
+    glowShadow: "shadow-[0_12px_24px_-10px_rgba(168,85,247,0.32)]",
+  },
+  {
+    id: "pickers",
+    slug: "pickers",
+    name: "Pickers & Spin",
+    shortName: "Decision",
+    description:
+      "Spin the Wheel, Truth or Dare, Would You Rather, Dinner Picker, Team Splitter, Secret Santa, and Movie Picker.",
+    emoji: "🎡",
+    theme: "orange",
+    tileGradient:
+      "from-[#FFF0E0] via-[#FFE2C6] to-[#FFCE9E] dark:from-[#472A18] dark:via-[#3D2314] dark:to-[#331C10]",
+    badgeBg: "bg-[#FFEDE0] dark:bg-[#472B1C]",
+    badgeText: "text-[#C2410C] dark:text-[#FDBA74]",
+    ringColor: "ring-[#F97316]/25",
+    glowShadow: "shadow-[0_12px_24px_-10px_rgba(249,115,22,0.3)]",
+  },
+  {
+    id: "trackers",
+    slug: "trackers",
+    name: "Trackers & Habits",
+    shortName: "Trackers",
+    description:
+      "Private local trackers for daily water intake, habit streaks, moods, daily challenges, bucket lists, and gratitude journaling.",
+    emoji: "✅",
+    theme: "green",
+    tileGradient:
+      "from-[#E6FAEE] via-[#D4F5E2] to-[#BCECD0] dark:from-[#1A3B2B] dark:via-[#163225] dark:to-[#12291E]",
+    badgeBg: "bg-[#E4F8EC] dark:bg-[#1D3E2E]",
+    badgeText: "text-[#15803D] dark:text-[#86EFAC]",
+    ringColor: "ring-[#22C55E]/25",
+    glowShadow: "shadow-[0_12px_24px_-10px_rgba(34,197,94,0.3)]",
   },
 ];
 

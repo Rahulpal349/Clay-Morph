@@ -2,6 +2,10 @@ import type { ComponentType } from "react";
 import type { AccentTheme, CategoryId } from "@/config/categories.config";
 import { CALCULATOR_TOOLS } from "@/config/registry/calculators";
 import { CONVERTER_TOOLS } from "@/config/registry/converters";
+import { FUN_GAMES_TOOLS } from "@/config/registry/fun-games";
+import { FUN_PERSONALITY_DATE_TOOLS } from "@/config/registry/fun-personality-date";
+import { FUN_PICKERS_CREATIVE_TOOLS } from "@/config/registry/fun-pickers-creative";
+import { FUN_UTILITIES_TRACKERS_TOOLS } from "@/config/registry/fun-utilities-trackers";
 import { TEXT_GENERATOR_TIME_TOOLS } from "@/config/registry/text-generators-time";
 
 /**
@@ -53,6 +57,10 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   ...CALCULATOR_TOOLS,
   ...CONVERTER_TOOLS,
   ...TEXT_GENERATOR_TIME_TOOLS,
+  ...FUN_PERSONALITY_DATE_TOOLS,
+  ...FUN_GAMES_TOOLS,
+  ...FUN_PICKERS_CREATIVE_TOOLS,
+  ...FUN_UTILITIES_TRACKERS_TOOLS,
 ];
 
 export function toToolMetadata(tool: ToolDefinition): ToolMetadata {

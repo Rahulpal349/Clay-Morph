@@ -28,7 +28,11 @@ describe("Formatting, Validation & Fuzzy Search", () => {
     const fuzzyLength = searchTools("lnth");
     expect(fuzzyLength.some((m) => m.tool.slug === "length-converter")).toBe(true);
 
-    const keywordMatch = searchTools("birthday");
+    const birthdayMatches = searchTools("birthday");
+    expect(birthdayMatches[0]?.tool.slug).toBe("birthday-fun-facts");
+    expect(birthdayMatches.some((m) => m.tool.slug === "age-calculator")).toBe(true);
+
+    const keywordMatch = searchTools("dob");
     expect(keywordMatch[0]?.tool.slug).toBe("age-calculator");
 
     const emptyQuery = searchTools("");

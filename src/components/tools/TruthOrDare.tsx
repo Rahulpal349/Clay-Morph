@@ -1,0 +1,87 @@
+"use client";
+
+import { useState } from "react";
+import { ClayButton } from "@/components/ui/ClayButton";
+import { ClayCard } from "@/components/ui/ClayCard";
+import { ResultCard } from "@/components/ui/ResultCard";
+
+const TRUTHS = [
+  "What is one tiny habit you secretly take pride in?",
+  "Which song do you replay 10 times when nobody is around?",
+  "What was the funniest misunderstanding you've ever been part of?",
+  "If you could relive one single day purely for the food, which day would it be?",
+  "What skill looks effortless to you now that used to intimidate you?",
+  "What movie always puts you in a good mood instantly?",
+];
+
+const DARES = [
+  "Speak in an enthusiastic sports-commentator voice for your next two sentences!",
+  "Do 10 celebratory jumping jacks right now!",
+  "Balance on one foot for 15 seconds without smiling.",
+  "Compliment the person sitting closest to you in the most dramatic way possible.",
+  "Try spelling your full name backward out loud in 10 seconds.",
+  "Send a completely random upbeat emoji to a friend right now.",
+];
+
+export default function TruthOrDare() {
+  const [kind, setKind] = useState<"truth" | "dare" | null>(null);
+  const [prompt, setPrompt] = useState("");
+  const [animKey, setAnimKey] = useState(0);
+
+  const pick = (mode: "truth" | "dare") => {
+    const pool = mode === "truth" ? TRUTHS : DARES;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    setKind(mode);
+    setPrompt(item);
+    setAnimKey((k) => k + 1);
+  };
+
+  return (
+    <div className="grid gap-6 md:grid-cols-12">
+      <ClayCard className="md:col-span-5 space-y-4">
+        <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
+          Pick Your Challenge
+        </h2>
+        <div className="grid gap-3">
+          <ClayButton onClick={() => pick("truth")} className="w-full" withArrow>
+            💬 Reveal a Truth
+          </ClayButton>
+          <ClayButton onClick={() => pick("dare")} variant="secondary" className="w-full" withArrow>
+            ⚡ Reveal a Dare
+          </ClayButton>
+        </div>
+      </ClayCard>
+
+      <div className="md:col-span-7">
+        <ResultCard
+          title={kind ? `${kind.toUpperCase()} PROMPT` : "Prompt"}
+          hasError={!kind}
+          emptyMessage="Choose Truth or Dare to draw a clean, fun prompt!"
+          copyText={prompt}
+          onReset={() => {
+            setKind(null);
+            setPrompt("");
+          }}
+          badge={
+            kind && (
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase ${
+                  kind === "truth"
+                    ? "bg-[#E5F3FF] text-[#0369A1] dark:bg-[#1E3752] dark:text-[#7DD3FC]"
+                    : "bg-[#FFEDE0] text-[#C2410C] dark:bg-[#472B1C] dark:text-[#FDBA74]"
+                }`}
+              >
+                {kind}
+              </span>
+            )
+          }
+          primaryDisplay={
+            <p key={animKey} className="animate-tile-pop text-xl leading-snug sm:text-2xl">
+              {prompt}
+            </p>
+          }
+        />
+      </div>
+    </div>
+  );
+}

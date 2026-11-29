@@ -402,6 +402,79 @@
   animation: diceSettlePop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes clayShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-2deg); }
+  40% { transform: translateX(6px) rotate(2deg); }
+  60% { transform: translateX(-4px) rotate(-1deg); }
+  80% { transform: translateX(4px) rotate(1deg); }
+}
+
+@keyframes rpsPump {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(-12deg) scale(1.06); }
+}
+
+@keyframes ballWobble {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  20% { transform: translate3d(-10px, -6px, 0) rotate(-10deg) scale(1.04); }
+  45% { transform: translate3d(10px, -10px, 0) rotate(12deg) scale(1.06); }
+  70% { transform: translate3d(-6px, 4px, 0) rotate(-6deg) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes tilePop {
+  0% { transform: scale(0.45); opacity: 0.2; }
+  65% { transform: scale(1.09); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes floatUpFade {
+  0% { transform: translateY(8px) scale(0.92); opacity: 0; }
+  25% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(-28px) scale(1); opacity: 0; }
+}
+
+@keyframes heartbeatBeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.22); }
+  40% { transform: scale(0.98); }
+  60% { transform: scale(1.14); }
+}
+
+@keyframes pulseRingExpand {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+.animate-clay-shake {
+  animation: clayShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-rps-pump {
+  animation: rpsPump 300ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-ball-wobble {
+  animation: ballWobble 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tile-pop {
+  animation: tilePop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-up {
+  animation: floatUpFade 750ms ease-out forwards;
+}
+
+.animate-heartbeat {
+  animation: heartbeatBeat 900ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRingExpand 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-clay-reveal,
   .animate-heart-pop,
@@ -411,7 +484,14 @@
   .animate-dice-tumble-a,
   .animate-dice-tumble-b,
   .animate-dice-orbital,
-  .animate-dice-settle {
+  .animate-dice-settle,
+  .animate-clay-shake,
+  .animate-rps-pump,
+  .animate-ball-wobble,
+  .animate-tile-pop,
+  .animate-float-up,
+  .animate-heartbeat,
+  .animate-pulse-ring {
     animation: none;
   }
   .clay-card-interactive,
