@@ -1,7 +1,12 @@
 import { notFound } from "next/navigation";
 import { CATEGORY_MAP } from "@/config/categories.config";
-import { TOOLS_REGISTRY, getToolBySlug } from "@/config/tools.config";
+import {
+  TOOLS_REGISTRY,
+  getToolBySlug,
+  toToolMetadata,
+} from "@/config/tools.config";
 import { buildPageMetadata, buildToolJsonLd } from "@/lib/seo";
+import { ToolLayout } from "@/components/tools/ToolLayout";
 import { ToolRenderer } from "@/components/tools/ToolRenderer";
 
 interface ToolPageProps {
@@ -58,7 +63,9 @@ export default async function ToolPage({ params }: ToolPageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
-      <ToolRenderer slug={tool.slug} />
+      <ToolLayout tool={toToolMetadata(tool)}>
+        <ToolRenderer slug={tool.slug} />
+      </ToolLayout>
     </>
   );
 }

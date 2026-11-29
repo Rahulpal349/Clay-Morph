@@ -46,10 +46,10 @@ export function AdSlot({ position, className = "" }: AdSlotProps) {
       data-ad-slot={position}
       className={`rounded-2xl border border-dashed border-[#7C5CFC]/15 bg-white/55 px-4 py-3 text-center transition-colors dark:border-[#A78BFA]/15 dark:bg-[#211E3A]/45 ${spec.minHeight} flex flex-col items-center justify-center ${className}`}
     >
-      <span className="text-[11px] font-bold tracking-widest text-[#8E89AB] uppercase dark:text-[#8E88B5]">
+      <span className="text-[11px] font-bold tracking-widest text-[#615B80] uppercase dark:text-[#B4AED6]">
         {spec.label}
       </span>
-      <span className="mt-0.5 text-[11px] font-medium text-[#A5A0BE] dark:text-[#746E9B]">
+      <span className="mt-0.5 text-[11px] font-medium text-[#655F85] dark:text-[#A39DC7]">
         Reserved slot ({spec.dimensions})
       </span>
     </aside>

@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <h1 className="mt-2 text-3xl font-black tracking-tight text-[#1E1B3A] sm:text-4xl dark:text-white">
         Privacy Policy
       </h1>
-      <p className="mt-2 text-sm font-bold text-[#7A7596] dark:text-[#A9A2CC]">
+      <p className="mt-2 text-sm font-bold text-[#5E597B] dark:text-[#B4AED6]">
         Effective Date: November 2026
       </p>
 
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
             data anytime from the{" "}
             <Link
               href="/settings"
-              className="font-extrabold text-[#7C5CFC] hover:underline"
+              className="font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
             >
               Settings
             </Link>{" "}
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
             out via our{" "}
             <Link
               href="/contact"
-              className="font-extrabold text-[#7C5CFC] hover:underline"
+              className="font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
             >
               Contact page
             </Link>

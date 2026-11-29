@@ -41,7 +41,7 @@ export function InputField({
           {hint && (
             <span
               id={hintId}
-              className="shrink-0 text-xs font-semibold text-[#847FA1] dark:text-[#9D97C4]"
+              className="shrink-0 text-xs font-semibold text-[#615B80] dark:text-[#B4AED6]"
             >
               {hint}
             </span>
@@ -57,7 +57,7 @@ export function InputField({
         }`}
       >
         {leftIcon && (
-          <span className="shrink-0 text-[#8680A6] dark:text-[#A09AC7]">
+          <span className="shrink-0 text-[#615B80] dark:text-[#A09AC7]">
             {leftIcon}
           </span>
         )}
@@ -66,11 +66,11 @@ export function InputField({
           size={htmlSize}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`min-w-0 flex-1 bg-transparent text-base font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#A5A0BE] focus:outline-none dark:text-white dark:placeholder:text-[#6E6893] ${className}`}
+          className={`min-w-0 flex-1 bg-transparent text-base font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#767196] focus:outline-none dark:text-white dark:placeholder:text-[#948EC0] ${className}`}
           {...props}
         />
         {unitBadge && (
-          <span className="shrink-0 rounded-lg bg-[#ECE8FF] px-2 py-0.5 text-[11px] font-extrabold text-[#6246EA] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+          <span className="shrink-0 rounded-lg bg-[#ECE8FF] px-2 py-0.5 text-[11px] font-extrabold text-[#5537DF] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
             {unitBadge}
           </span>
         )}
@@ -80,7 +80,7 @@ export function InputField({
         <p
           id={errorId}
           role="alert"
-          className="text-xs font-bold text-[#E11D48] dark:text-[#FDA4AF]"
+          className="text-xs font-bold text-[#BE123C] dark:text-[#FDA4AF]"
         >
           {error}
         </p>

@@ -29,7 +29,7 @@ export function RecentToolsRow() {
         {resolvedTools.length > 0 && (
           <Link
             href="/settings"
-            className="text-xs font-extrabold text-[#746E94] hover:text-[#7C5CFC] dark:text-[#A9A2CC]"
+            className="text-xs font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
           >
             Manage history
           </Link>
@@ -48,14 +48,14 @@ export function RecentToolsRow() {
             <p className="text-sm font-extrabold text-[#1E1B3A] dark:text-white">
               Your recent tools will appear right here
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-[#6F6B8A] dark:text-[#A9A2CC]">
+            <p className="mt-0.5 text-xs font-semibold text-[#5E597B] dark:text-[#B4AED6]">
               Open any calculator or converter above — ClayTools remembers your
               recent tools locally on this device.
             </p>
           </div>
           <Link
             href="/tools/age-calculator"
-            className="shrink-0 rounded-full bg-[#ECE8FF] px-4 py-2 text-xs font-extrabold text-[#5B3DF0] hover:bg-[#E1DBFF] dark:bg-[#2E2759] dark:text-[#C4B5FD]"
+            className="shrink-0 rounded-full bg-[#ECE8FF] px-4 py-2 text-xs font-extrabold text-[#5537DF] hover:bg-[#E1DBFF] dark:bg-[#2E2759] dark:text-[#C4B5FD]"
           >
             Try Age Calculator →
           </Link>

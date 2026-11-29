@@ -55,7 +55,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
-        <span className="text-xs font-extrabold tracking-wider text-[#7A7596] uppercase dark:text-[#A9A2CC]">
+        <span className="text-xs font-extrabold tracking-wider text-[#5E597B] uppercase dark:text-[#B4AED6]">
           Category
         </span>
       </div>
@@ -100,22 +100,20 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
         ) : (
           <div className="clay-card p-6 sm:p-8">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#6246EA] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#5537DF] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Queued for Phase 2</span>
+              <span>Coming Soon</span>
             </div>
             <h2 className="mt-3 text-xl font-black text-[#1E1B3A] dark:text-white">
-              {category.name} tools are ready to slot in next
+              No tools in {category.name} yet
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed font-semibold text-[#666183] dark:text-[#B4AED6]">
-              During this Phase 1 design preview, our 3 example tools (Age
-              Calculator, Length Converter, and BMI Calculator) are live. Once
-              you approve the design, all {category.name.toLowerCase()} tools
-              will appear here automatically.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed font-semibold text-[#5E597B] dark:text-[#B4AED6]">
+              Explore our most popular calculators and converters below while we
+              prepare new tools for this category.
             </p>
 
-            <h3 className="mt-6 mb-3 text-sm font-extrabold tracking-wider text-[#7D779C] uppercase dark:text-[#A39DC7]">
-              Try our live Phase 1 tools
+            <h3 className="mt-6 mb-3 text-sm font-extrabold tracking-wider text-[#5F5A7A] uppercase dark:text-[#B4AED6]">
+              Popular Tools
             </h3>
             <div className="grid gap-4 md:grid-cols-3">
               {sampleLiveTools.map((tool) => (

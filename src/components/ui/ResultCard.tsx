@@ -72,14 +72,14 @@ export function ResultCard({
       />
 
       <div className="relative flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-extrabold tracking-wider text-[#7D779C] uppercase dark:text-[#A39DC7]">
+        <span className="text-xs font-extrabold tracking-wider text-[#615B80] uppercase dark:text-[#B4AED6]">
           {title}
         </span>
         {badge}
       </div>
 
       {hasError ? (
-        <div className="mt-5 rounded-2xl border border-[#7C5CFC]/15 bg-[#F8F6FF] p-5 text-center text-sm font-bold text-[#6F6B8A] dark:border-[#A78BFA]/15 dark:bg-[#191632] dark:text-[#A9A2CC]">
+        <div className="mt-5 rounded-2xl border border-[#7C5CFC]/15 bg-[#F8F6FF] p-5 text-center text-sm font-bold text-[#5E597B] dark:border-[#A78BFA]/15 dark:bg-[#191632] dark:text-[#B4AED6]">
           {emptyMessage}
         </div>
       ) : (
@@ -120,7 +120,7 @@ export function ResultCard({
           <button
             type="button"
             onClick={onReset}
-            className="ml-auto inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold text-[#746E94] transition-all hover:bg-[#F3F0FF] hover:text-[#1E1B3A] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5CFC] dark:text-[#A8A2CA] dark:hover:bg-[#2A254B] dark:hover:text-white"
+            className="ml-auto inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold text-[#5E597B] transition-all hover:bg-[#F3F0FF] hover:text-[#1E1B3A] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5CFC] dark:text-[#B4AED6] dark:hover:bg-[#2A254B] dark:hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>

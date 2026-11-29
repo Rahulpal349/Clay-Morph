@@ -8,6 +8,7 @@ import {
 } from "@/lib/calculators/converters";
 import { getTodayLocalIso } from "@/lib/validation";
 import { ClayCard } from "@/components/ui/ClayCard";
+import { ClayDatePicker } from "@/components/ui/ClayDatePicker";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
@@ -36,11 +37,10 @@ export default function TimeZoneConverter() {
         </h2>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InputField
+          <ClayDatePicker
             label="Date"
-            type="date"
             value={dateIso}
-            onChange={(e) => setDateIso(e.target.value)}
+            onChange={setDateIso}
           />
           <InputField
             label="Time"

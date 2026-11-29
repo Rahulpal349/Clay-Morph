@@ -34,16 +34,15 @@ export default function QrCodeGenerator() {
       };
     }
 
-    const opts = {
+    const baseOpts = {
       errorCorrectionLevel: ecLevel,
       margin: 2,
-      width: 320,
       color: { dark: fgColor, light: bgColor },
     };
 
     Promise.all([
-      QRCode.toString(text, { ...opts, type: "svg" }),
-      QRCode.toDataURL(text, opts),
+      QRCode.toString(text, { ...baseOpts, type: "svg" }),
+      QRCode.toDataURL(text, { ...baseOpts, width: 512 }),
     ])
       .then(([svg, png]) => {
         if (!active) return;
@@ -140,7 +139,10 @@ export default function QrCodeGenerator() {
         {svgMarkup ? (
           <>
             <div
-              className="w-56 overflow-hidden rounded-3xl border border-[#7C5CFC]/15 bg-white p-3 shadow-md"
+              role="img"
+              aria-label="Generated QR code preview"
+              style={{ backgroundColor: bgColor }}
+              className="aspect-square w-full max-w-[240px] rounded-3xl border border-[#7C5CFC]/15 p-3 shadow-md [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
               dangerouslySetInnerHTML={{ __html: svgMarkup }}
             />
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -159,7 +161,7 @@ export default function QrCodeGenerator() {
             </div>
           </>
         ) : (
-          <p className="text-sm font-bold text-[#6F6B8A] dark:text-[#A9A2CC]">
+          <p className="text-sm font-bold text-[#5E597B] dark:text-[#B4AED6]">
             {error ?? "Rendering QR code…"}
           </p>
         )}

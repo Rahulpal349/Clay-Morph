@@ -17,14 +17,14 @@ export function Footer() {
                 {SITE_CONFIG.name}
               </span>
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-[#6E6A89] dark:text-[#A8A2CA]">
+            <p className="mt-3 text-sm leading-relaxed text-[#5E597B] dark:text-[#B4AED6]">
               {SITE_CONFIG.tagline} Every calculation runs privately in your
               browser — no accounts, no server round-trips.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xs font-extrabold tracking-wider text-[#8C87A6] uppercase dark:text-[#9690BC]">
+            <h2 className="text-xs font-extrabold tracking-wider text-[#5F5A7A] uppercase dark:text-[#B9B3DA]">
               Categories
             </h2>
             <ul className="mt-3 space-y-2 text-sm font-semibold">
@@ -32,7 +32,7 @@ export function Footer() {
                 <li key={category.id}>
                   <Link
                     href={`/category/${category.slug}`}
-                    className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                    className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                   >
                     {category.emoji} {category.name}
                   </Link>
@@ -42,22 +42,22 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-extrabold tracking-wider text-[#8C87A6] uppercase dark:text-[#9690BC]">
+            <h2 className="text-xs font-extrabold tracking-wider text-[#5F5A7A] uppercase dark:text-[#B9B3DA]">
               Explore
             </h2>
             <ul className="mt-3 space-y-2 text-sm font-semibold">
               <li>
                 <Link
                   href="/search"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
-                  All Tools & Search
+                  All Tools &amp; Search
                 </Link>
               </li>
               <li>
                 <Link
                   href="/favorites"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
                   Saved Favorites
                 </Link>
@@ -65,23 +65,23 @@ export function Footer() {
               <li>
                 <Link
                   href="/settings"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
-                  Preferences & Theme
+                  Preferences &amp; Theme
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-xs font-extrabold tracking-wider text-[#8C87A6] uppercase dark:text-[#9690BC]">
+            <h2 className="text-xs font-extrabold tracking-wider text-[#5F5A7A] uppercase dark:text-[#B9B3DA]">
               Info
             </h2>
             <ul className="mt-3 space-y-2 text-sm font-semibold">
               <li>
                 <Link
                   href="/about"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
                   About ClayTools
                 </Link>
@@ -89,7 +89,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
                   Privacy Policy
                 </Link>
@@ -97,7 +97,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/contact"
-                  className="text-[#4F4A6D] transition-colors hover:text-[#7C5CFC] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
+                  className="text-[#4F4A6D] transition-colors hover:text-[#593CE0] dark:text-[#C5BFE3] dark:hover:text-[#C4B5FD]"
                 >
                   Contact
                 </Link>
@@ -106,7 +106,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#7C5CFC]/10 pt-6 text-xs font-semibold text-[#847FA0] sm:flex-row sm:items-center dark:border-[#A78BFA]/12 dark:text-[#948EC0]">
+        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#7C5CFC]/10 pt-6 text-xs font-semibold text-[#5E597B] sm:flex-row sm:items-center dark:border-[#A78BFA]/12 dark:text-[#ACA6D1]">
           <p>© {new Date().getFullYear()} {SITE_CONFIG.name}. Built for speed, clarity, and privacy.</p>
           <p>100% client-side calculations • Zero personal data collected</p>
         </div>

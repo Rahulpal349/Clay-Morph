@@ -37,7 +37,7 @@ export function UnitSelect({
           {label}
         </label>
         {hint && (
-          <span className="shrink-0 text-xs font-semibold text-[#847FA1] dark:text-[#9D97C4]">
+          <span className="shrink-0 text-xs font-semibold text-[#615B80] dark:text-[#B4AED6]">
             {hint}
           </span>
         )}

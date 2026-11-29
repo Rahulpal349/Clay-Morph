@@ -2,8 +2,7 @@
 
 import React, { Suspense } from "react";
 import type { ComponentType } from "react";
-import { TOOLS_REGISTRY, getToolBySlug, toToolMetadata } from "@/config/tools.config";
-import { ToolLayout } from "@/components/tools/ToolLayout";
+import { TOOLS_REGISTRY, getToolBySlug } from "@/config/tools.config";
 
 // Static module-level lazy component map derived from TOOLS_REGISTRY
 const TOOL_COMPONENT_MAP: Record<
@@ -34,7 +33,7 @@ function ToolWorkspaceSkeleton() {
 }
 
 /**
- * Dynamically resolves and renders a tool directly from `TOOLS_REGISTRY`
+ * Dynamically resolves and renders a tool workspace directly from `TOOLS_REGISTRY`
  * so registering a new tool requires zero router/switch edits.
  */
 export function ToolRenderer({ slug }: { slug: string }) {
@@ -46,10 +45,8 @@ export function ToolRenderer({ slug }: { slug: string }) {
   }
 
   return (
-    <ToolLayout tool={toToolMetadata(tool)}>
-      <Suspense fallback={<ToolWorkspaceSkeleton />}>
-        <ToolComponent />
-      </Suspense>
-    </ToolLayout>
+    <Suspense fallback={<ToolWorkspaceSkeleton />}>
+      <ToolComponent />
+    </Suspense>
   );
 }

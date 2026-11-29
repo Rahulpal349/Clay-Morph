@@ -6,6 +6,7 @@ export interface PageSeoParams {
   description: string;
   path: string;
   keywords?: string[];
+  noIndex?: boolean;
 }
 
 /**
@@ -16,6 +17,7 @@ export function buildPageMetadata({
   description,
   path,
   keywords,
+  noIndex = false,
 }: PageSeoParams): Metadata {
   const fullTitle = title.includes(SITE_CONFIG.name)
     ? title
@@ -29,6 +31,7 @@ export function buildPageMetadata({
     alternates: {
       canonical: canonicalUrl,
     },
+    robots: noIndex ? { index: false, follow: true } : undefined,
     openGraph: {
       title: fullTitle,
       description,

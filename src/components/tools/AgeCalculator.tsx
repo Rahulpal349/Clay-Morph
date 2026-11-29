@@ -7,7 +7,7 @@ import { formatInteger, pluralize } from "@/lib/format";
 import { getTodayLocalIso, getVisibleError } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
-import { InputField } from "@/components/ui/InputField";
+import { ClayDatePicker } from "@/components/ui/ClayDatePicker";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 function formatPrettyDate(iso: string): string {
@@ -56,22 +56,20 @@ export default function AgeCalculator() {
         </div>
 
         <div className="mt-5 space-y-4">
-          <InputField
+          <ClayDatePicker
             label="Date of Birth"
-            type="date"
             value={birthDate}
             max={targetDate || undefined}
-            onChange={(e) => setBirthDate(e.target.value)}
+            onChange={setBirthDate}
             leftIcon={<Cake className="h-4 w-4" aria-hidden="true" />}
             error={getVisibleError(birthDate, !calculation.ok ? calculation.error : undefined)}
           />
 
           <div className="space-y-2">
-            <InputField
+            <ClayDatePicker
               label="Calculate Age As Of"
-              type="date"
               value={targetDate}
-              onChange={(e) => setTargetDate(e.target.value)}
+              onChange={setTargetDate}
               leftIcon={<Calendar className="h-4 w-4" aria-hidden="true" />}
               hint="Defaults to today"
             />
@@ -79,7 +77,7 @@ export default function AgeCalculator() {
               <button
                 type="button"
                 onClick={() => setTargetDate(getTodayLocalIso())}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#6246EA] hover:bg-[#E1DBFF] dark:bg-[#2E2759] dark:text-[#C4B5FD]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#5537DF] hover:bg-[#E1DBFF] dark:bg-[#2E2759] dark:text-[#C4B5FD]"
               >
                 Use Today ({formatPrettyDate(todayIso)})
               </button>
@@ -87,7 +85,7 @@ export default function AgeCalculator() {
           </div>
 
           <div className="pt-1">
-            <p className="mb-2 text-xs font-extrabold tracking-wide text-[#847FA1] uppercase dark:text-[#9D97C4]">
+            <p className="mb-2 text-xs font-extrabold tracking-wide text-[#615B80] uppercase dark:text-[#B4AED6]">
               Quick sample years
             </p>
             <div className="flex flex-wrap gap-2">

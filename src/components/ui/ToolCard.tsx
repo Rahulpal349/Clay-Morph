@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORY_MAP } from "@/config/categories.config";
@@ -47,7 +45,7 @@ export function ToolCard({
             </span>
           </div>
 
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed font-semibold text-[#6F6B8A] sm:text-sm dark:text-[#A9A2CC]">
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed font-semibold text-[#5E597B] sm:text-sm dark:text-[#B8B2D8]">
             {tool.shortDescription}
           </p>
         </div>

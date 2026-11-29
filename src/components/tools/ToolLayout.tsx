@@ -1,22 +1,13 @@
-"use client";
-
-import React, { useEffect } from "react";
+import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ChevronDown,
-  HelpCircle,
-  Info,
-  Moon,
-  Sparkles,
-  Sun,
-} from "lucide-react";
+import { ChevronDown, HelpCircle, Info, Sparkles } from "lucide-react";
 import { CATEGORY_MAP } from "@/config/categories.config";
 import type { ToolMetadata } from "@/config/tools.config";
 import { getRelatedTools } from "@/config/tools.config";
-import { useClay } from "@/components/providers/ClayProvider";
-import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import {
+  ToolBackButton,
+  ToolRightActions,
+} from "@/components/tools/ToolHeaderActions";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { AdSlot } from "@/components/layout/AdSlot";
 
@@ -26,30 +17,16 @@ interface ToolLayoutProps {
 }
 
 /**
- * Standardized Tool Page Shell matching the ClayTools design language:
- * - Header with Back button, Tool name, Category pill, Theme toggle & Favorite heart button
+ * Server-rendered Tool Page Shell matching the ClayTools design language:
+ * - Header with interactive Back button, Tool name, Category pill, Theme toggle & Favorite heart button
  * - Main interactive workspace slot (Input Card + Result Card)
  * - Clean ad-ready layout slots (header, sidebar, below-result)
  * - About / How it works / Formula / FAQs section
  * - Related tools row at the bottom
  */
 export function ToolLayout({ tool, children }: ToolLayoutProps) {
-  const router = useRouter();
-  const { recordRecentTool, theme, toggleTheme } = useClay();
   const category = CATEGORY_MAP[tool.category];
   const relatedTools = getRelatedTools(tool, 3);
-
-  useEffect(() => {
-    recordRecentTool(tool.slug);
-  }, [tool.slug, recordRecentTool]);
-
-  const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
-  };
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-5 pb-12 sm:px-6 sm:pt-8">
@@ -61,14 +38,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
       {/* Tool Page Header: Back button, Tool Name, Favorite heart button */}
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="Go back"
-            className="clay-circle-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-[#1E1B3A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5CFC] dark:text-white"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
+          <ToolBackButton />
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -79,9 +49,6 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
                 <span aria-hidden="true">{category.emoji}</span>
                 <span>{category.name}</span>
               </Link>
-              <span className="hidden rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#7A7596] sm:inline-flex dark:bg-[#262244] dark:text-[#A9A2CC]">
-                Instant • In-browser
-              </span>
             </div>
 
             <h1 className="mt-1 truncate text-2xl font-black tracking-tight text-[#1E1B3A] sm:text-3xl dark:text-white">
@@ -90,23 +57,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            className="clay-circle-btn flex h-11 w-11 cursor-pointer items-center justify-center text-[#5D5878] md:hidden dark:text-[#FDE047]"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-          <FavoriteButton slug={tool.slug} toolName={tool.name} />
-        </div>
+        <ToolRightActions slug={tool.slug} toolName={tool.name} />
       </header>
 
       {/* Main Tool Grid: Interactive Workspace + Clean Sidebar */}
@@ -130,14 +81,14 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
               </span>
               <div>
                 <h2 className="text-sm font-extrabold text-[#1E1B3A] dark:text-white">
-                  Private & Instant
+                  Private &amp; Instant
                 </h2>
-                <p className="text-xs font-semibold text-[#746E94] dark:text-[#A9A2CC]">
+                <p className="text-xs font-semibold text-[#5E597B] dark:text-[#B4AED6]">
                   100% browser execution
                 </p>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed font-semibold text-[#666183] dark:text-[#B4AED6]">
+            <p className="mt-3 text-xs leading-relaxed font-semibold text-[#565173] dark:text-[#B8B2D8]">
               {tool.description}
             </p>
           </div>
@@ -153,18 +104,18 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
       >
         <div className="clay-card p-6 sm:p-7">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ECE8FF] text-[#6D4AF6] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ECE8FF] text-[#593CE0] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
               <Info className="h-4 w-4" aria-hidden="true" />
             </span>
             <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
-              About & How It Works
+              About &amp; How It Works
             </h2>
           </div>
 
           <ul className="mt-4 space-y-3">
             {tool.howItWorks.map((step, idx) => (
               <li key={idx} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECE8FF] text-xs font-extrabold text-[#6246EA] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECE8FF] text-xs font-extrabold text-[#5537DF] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
                   {idx + 1}
                 </span>
                 <p className="text-sm leading-relaxed font-semibold text-[#565173] dark:text-[#C5BFE3]">
@@ -176,7 +127,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
 
           {tool.formula && (
             <div className="mt-6 rounded-2xl border border-[#7C5CFC]/15 bg-[#F6F4FF] p-4 dark:border-[#A78BFA]/20 dark:bg-[#1B1736]">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-[#6246EA] uppercase dark:text-[#C4B5FD]">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-[#5537DF] uppercase dark:text-[#C4B5FD]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Formula — {tool.formula.title}</span>
               </div>
@@ -184,7 +135,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
                 {tool.formula.expression}
               </p>
               {tool.formula.notes && (
-                <p className="mt-2 text-xs leading-relaxed font-semibold text-[#6F6B8A] dark:text-[#A9A2CC]">
+                <p className="mt-2 text-xs leading-relaxed font-semibold text-[#565173] dark:text-[#B4AED6]">
                   {tool.formula.notes}
                 </p>
               )}
@@ -195,7 +146,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
         {/* Interactive FAQs */}
         <div className="clay-card p-6 sm:p-7">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFE8F0] text-[#DB2777] dark:bg-[#462134] dark:text-[#F9A8D4]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFE8F0] text-[#BE185D] dark:bg-[#462134] dark:text-[#F9A8D4]">
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
             </span>
             <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
@@ -234,7 +185,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
             </h2>
             <Link
               href="/search"
-              className="text-sm font-extrabold text-[#6D4AF6] hover:underline dark:text-[#C4B5FD]"
+              className="text-sm font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
             >
               See all
             </Link>

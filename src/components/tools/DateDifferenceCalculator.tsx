@@ -7,7 +7,7 @@ import { formatInteger, pluralize } from "@/lib/format";
 import { getTodayLocalIso } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
-import { InputField } from "@/components/ui/InputField";
+import { ClayDatePicker } from "@/components/ui/ClayDatePicker";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function DateDifferenceCalculator() {
@@ -30,18 +30,16 @@ export default function DateDifferenceCalculator() {
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Date Range
         </h2>
-        <InputField
+        <ClayDatePicker
           label="Start Date"
-          type="date"
           value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
+          onChange={setStartDate}
           leftIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
         />
-        <InputField
+        <ClayDatePicker
           label="End Date"
-          type="date"
           value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
+          onChange={setEndDate}
         />
 
         <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-[#F8F6FF] p-3 text-xs font-extrabold text-[#4F4A6D] dark:bg-[#1B1735] dark:text-[#C5BFE3]">

@@ -79,7 +79,7 @@ export default function HomePage() {
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur-xs">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{totalTools} Free Browser Tools</span>
+                <span>{totalTools} Free Everyday Tools</span>
               </div>
 
               <h2 className="mt-3 text-xl font-black tracking-tight sm:text-2xl">
@@ -126,7 +126,7 @@ export default function HomePage() {
           </h2>
           <Link
             href="/search"
-            className="text-sm font-extrabold text-[#6D4AF6] hover:underline dark:text-[#C4B5FD]"
+            className="text-sm font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
           >
             See all
           </Link>
@@ -159,7 +159,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/search"
-            className="text-sm font-extrabold text-[#6D4AF6] hover:underline dark:text-[#C4B5FD]"
+            className="text-sm font-extrabold text-[#593CE0] hover:underline dark:text-[#C4B5FD]"
           >
             See all
           </Link>

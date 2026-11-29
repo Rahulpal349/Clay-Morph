@@ -74,7 +74,7 @@ export default function AboutPage() {
           <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
             Ready to try a tool?
           </h2>
-          <p className="mt-1 text-sm font-semibold text-[#6F6B8A] dark:text-[#A9A2CC]">
+          <p className="mt-1 text-sm font-semibold text-[#5E597B] dark:text-[#B4AED6]">
             Browse all active calculators and converters or save your favorites.
           </p>
         </div>

@@ -5,6 +5,7 @@ import { CalendarHeart } from "lucide-react";
 import { calculateDaysUntil } from "@/lib/calculators/datetime";
 import { formatInteger } from "@/lib/format";
 import { ClayCard } from "@/components/ui/ClayCard";
+import { ClayDatePicker } from "@/components/ui/ClayDatePicker";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
@@ -41,11 +42,10 @@ export default function DaysUntilCalculator() {
           placeholder="Vacation, Birthday, Launch…"
           leftIcon={<CalendarHeart className="h-4 w-4" aria-hidden="true" />}
         />
-        <InputField
+        <ClayDatePicker
           label="Target Date"
-          type="date"
           value={targetDate}
-          onChange={(e) => setTargetDate(e.target.value)}
+          onChange={setTargetDate}
           error={targetDate.trim() !== "" && !calculation.ok ? calculation.error : undefined}
         />
 
