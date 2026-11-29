@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Flame, Sparkles } from "lucide-react";
+import { Flame } from "lucide-react";
 import { CATEGORIES } from "@/config/categories.config";
 import { SITE_CONFIG } from "@/config/site.config";
 import {
@@ -12,6 +12,7 @@ import { CategoryTile } from "@/components/ui/CategoryTile";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { AdSlot } from "@/components/layout/AdSlot";
+import { HeroSpotlightSlider } from "@/components/home/HeroSpotlightSlider";
 import { RecentToolsRow } from "@/components/home/RecentToolsRow";
 import { MobileThemeButton } from "@/components/home/MobileThemeButton";
 
@@ -33,6 +34,9 @@ export const metadata = buildPageMetadata({
 export default function HomePage() {
   const popularTools = getPopularTools();
   const totalTools = TOOLS_REGISTRY.length;
+  const gamesCount = getToolsByCategory("games").length;
+  const healthCount = getToolsByCategory("health").length;
+  const textToolsCount = getToolsByCategory("text-tools").length;
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-5 pb-6 sm:px-6 sm:pt-8 sm:pb-8">
@@ -63,49 +67,13 @@ export default function HomePage() {
           <SearchBar placeholder="What do you want to calculate today?" />
         </div>
 
-        {/* Tactile Purple Gradient Spotlight Banner */}
-        <div className="clay-banner relative mt-6 overflow-hidden p-5 text-white sm:p-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-white/15 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 bottom-2 hidden text-6xl opacity-25 sm:block"
-          >
-            🧮
-          </div>
-
-          <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur-xs">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{totalTools} Free Everyday Tools</span>
-              </div>
-
-              <h2 className="mt-3 text-xl font-black tracking-tight sm:text-2xl">
-                Soft, instant &amp; private by default.
-              </h2>
-
-              <p className="mt-1.5 text-sm leading-relaxed font-semibold text-white/90">
-                Every calculator and converter runs directly inside your browser
-                with zero sign-up, instant live results, and saved favorites.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                href="/tools/age-calculator"
-                className="inline-flex h-12 items-center gap-3 rounded-full bg-white px-5 text-sm font-black text-[#6341EC] shadow-[0_12px_24px_-8px_rgba(20,10,60,0.45)] transition-transform hover:-translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                <span>Try Age Calculator</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ECE8FF] text-[#6341EC]">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-          </div>
-        </div>
+        {/* Sliding 4-Banner Clay Spotlight Carousel */}
+        <HeroSpotlightSlider
+          totalTools={totalTools}
+          gamesCount={gamesCount}
+          healthCount={healthCount}
+          textToolsCount={textToolsCount}
+        />
       </section>
 
       {/* Explore by Category Grid */}

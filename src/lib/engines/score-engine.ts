@@ -114,9 +114,11 @@ export function evaluateColorBlindScore(
     tritan: { passed: 0, total: 0 },
   };
 
+  const normalize = (v: string) => v.trim().replace(/^0+(?=\d)/, "");
+
   let correctCount = 0;
   for (const item of answers) {
-    const ok = item.userAnswer.trim() === item.expected.trim();
+    const ok = normalize(item.userAnswer) === normalize(item.expected);
     axisStats[item.axis].total += 1;
     if (ok) {
       correctCount += 1;

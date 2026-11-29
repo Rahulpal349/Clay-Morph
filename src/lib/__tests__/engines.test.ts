@@ -95,13 +95,15 @@ describe("Core Game & Surprise Engines", () => {
 
     const colorPartial = evaluateColorBlindScore([
       { axis: "control", expected: "42", userAnswer: "42" },
-      { axis: "protan", expected: "29", userAnswer: "Unsure" },
-      { axis: "deutan", expected: "74", userAnswer: "21" },
-      { axis: "tritan", expected: "15", userAnswer: "15" },
+      { axis: "protan", expected: "29", userAnswer: "None" },
+      { axis: "deutan", expected: "5", userAnswer: "05" },
+      { axis: "tritan", expected: "15", userAnswer: "21" },
     ]);
     expect(colorPartial.primaryScore).toBe(50);
     expect(colorPartial.axisStats.control.passed).toBe(1);
     expect(colorPartial.axisStats.protan.passed).toBe(0);
+    expect(colorPartial.axisStats.deutan.passed).toBe(1);
+    expect(colorPartial.axisStats.tritan.passed).toBe(0);
 
     const wheel = evaluateWheelSession(4, 3, 95, 6);
     expect(wheel.primaryScore).toBe(95);

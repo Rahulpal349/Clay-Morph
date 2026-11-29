@@ -220,26 +220,26 @@ export const GAMES_CONFIG: Record<GameConfig["id"], GameConfig> = {
     disclaimer: "For fun and awareness only, not a medical diagnosis. Screen calibration, night-light filters, and brightness affect color plates.",
     privacyNote: "Test responses stay strictly inside your browser session and localStorage — zero vision data is ever transmitted.",
     rules: [
-      "Complete 1 Practice Control Plate first (visible to virtually everyone) so you know how dots blend.",
-      "Read 8 procedural Ishihara-style dot plates testing Red–Green (Protan/Deutan) and Blue–Yellow (Tritan) axes.",
-      "Disable Night Shift / Blue-Light Filter if possible for truer color contrast.",
+      "Complete 1 Practice Control Plate first (visible to virtually everyone) by typing the number you spot.",
+      "Read 10 procedural Ishihara-style dot plates drawn from a 40+ number pool across Red–Green (Protan/Deutan) and Blue–Yellow (Tritan) axes.",
+      "Type the digits you clearly see and submit (or choose 'No Number Visible' if dots appear blank) — avoid guessing blindly.",
     ],
-    practiceDescription: "Practice Plate: identify the bold numeral formed by contrasting pastel dots before the scored set begins.",
+    practiceDescription: "Practice Plate: type the bold numeral formed by contrasting dots before the 10-plate test begins.",
     howWeCalculateScore: {
-      formula: "Color Accuracy (%) = (Correct Test Plates ÷ 8) × 100  |  Axis check across Control, Protan, Deutan & Tritan",
+      formula: "Color Accuracy (%) = (Exact Typed Plates ÷ 10) × 100  |  Axis check across Control, Protan, Deutan & Tritan",
       details: [
-        "Each plate renders luminance-varied pseudoisochromatic dots so outline cues come from hue rather than brightness shortcuts.",
-        "Plates cover Red–Green discrimination (Protan/Deutan confusion pairs) alongside Blue–Yellow (Tritan) and a high-contrast Control plate.",
-        "Missing confusion plates while passing the Control plate indicates potential color-vision sensitivity on that specific axis — purely informational, never clinical.",
+        "Each plate renders luminance-varied pseudoisochromatic dots pairing a fresh number from a ShuffleBag so players cannot memorize fixed plate sequences.",
+        "Plates cover Red–Green discrimination (Protan/Deutan confusion pairs) alongside Blue–Yellow (Tritan) and high-contrast Control plates.",
+        "Typed answers are matched directly against the generated plate number — missing confusion plates while passing Control plates indicates potential axis sensitivity (informational only).",
       ],
     },
     scoreUnit: "%",
     higherIsBetter: true,
     dailyChallenges: [
-      "Score 100% across all 8 dot plates cleanly",
-      "Pass every plate in under 45 seconds total",
-      "Complete 2 full awareness checks with consistent control accuracy",
-      "Turn off screen blue-light tints and score >= 88%",
+      "Score 100% by typing all 10 dot plates accurately",
+      "Complete all 10 typed plates in under 50 seconds",
+      "Complete 2 full awareness checks with 100% control accuracy",
+      "Turn off screen blue-light tints and score >= 90%",
     ],
     surpriseEvents: [
       {
