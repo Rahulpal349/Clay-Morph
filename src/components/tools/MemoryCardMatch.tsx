@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { MEMORY_EMOJI_POOLS } from "@/lib/fun/games";
+import { useLocalState } from "@/lib/useLocalState";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
-
-const EMOJIS = ["🚀", "🦄", "🍕", "🎸", "🌈", "💎", "🐙", "🍩"];
 
 interface CardTile {
   uid: number;
@@ -13,34 +13,65 @@ interface CardTile {
   matched: boolean;
 }
 
-function createShuffledDeck(pairsCount: number): CardTile[] {
-  const chosen = EMOJIS.slice(0, pairsCount);
+function createPlaceholderDeck(pairsCount: number): CardTile[] {
+  const pool = MEMORY_EMOJI_POOLS[0].slice(0, pairsCount);
+  const doubled = [...pool, ...pool];
+  return doubled.map((emoji, uid) => ({ uid, emoji, matched: false }));
+}
+
+function createShuffledDeck(pairsCount: number, prevPoolIdx = -1): { deck: CardTile[]; poolIdx: number } {
+  const poolCandidates = MEMORY_EMOJI_POOLS.map((_, i) => i).filter((i) => i !== prevPoolIdx);
+  const poolIdx =
+    poolCandidates[Math.floor(Math.random() * poolCandidates.length)] ?? 0;
+  const chosenPool = [...MEMORY_EMOJI_POOLS[poolIdx]];
+  for (let i = chosenPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chosenPool[i], chosenPool[j]] = [chosenPool[j], chosenPool[i]];
+  }
+  const chosen = chosenPool.slice(0, pairsCount);
   const doubled = [...chosen, ...chosen];
   for (let i = doubled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [doubled[i], doubled[j]] = [doubled[j], doubled[i]];
   }
-  return doubled.map((emoji, uid) => ({ uid, emoji, matched: false }));
+  return {
+    deck: doubled.map((emoji, uid) => ({ uid, emoji, matched: false })),
+    poolIdx,
+  };
 }
 
 export default function MemoryCardMatch() {
   const [pairsCount, setPairsCount] = useState(6);
-  const [deck, setDeck] = useState<CardTile[]>(() => createShuffledDeck(6));
+  const [deck, setDeck] = useState<CardTile[]>(() => createPlaceholderDeck(6));
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
+  const [bestMovesMap, setBestMovesMap] = useLocalState<Record<number, number>>(
+    "claytools:memory_best_moves",
+    {}
+  );
   const [mismatchPair, setMismatchPair] = useState<number[]>([]);
   const timerRef = useRef<number | null>(null);
+  const poolIdxRef = useRef(-1);
 
+  // Client-side initial shuffle across varying emoji pools (avoids SSR baking)
   useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      const fresh = createShuffledDeck(6, -1);
+      poolIdxRef.current = fresh.poolIdx;
+      setDeck(fresh.deck);
+    });
     return () => {
+      window.cancelAnimationFrame(raf);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, []);
 
   const resetDeck = (nextPairs = pairsCount) => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    const fresh = createShuffledDeck(nextPairs, poolIdxRef.current);
+    poolIdxRef.current = fresh.poolIdx;
     setPairsCount(nextPairs);
-    setDeck(createShuffledDeck(nextPairs));
+    setDeck(fresh.deck);
     setFlippedIndices([]);
     setMismatchPair([]);
     setMoves(0);
@@ -54,32 +85,42 @@ export default function MemoryCardMatch() {
     setFlippedIndices(nextFlipped);
 
     if (nextFlipped.length === 2) {
-      setMoves((m) => m + 1);
+      const nextMoves = moves + 1;
+      setMoves(nextMoves);
       const [a, b] = nextFlipped;
       if (deck[a].emoji === deck[b].emoji) {
-        setDeck((prev) =>
-          prev.map((c, i) => (i === a || i === b ? { ...c, matched: true } : c))
+        const nextDeck = deck.map((c, i) =>
+          i === a || i === b ? { ...c, matched: true } : c
         );
+        setDeck(nextDeck);
         setFlippedIndices([]);
+
+        if (nextDeck.every((c) => c.matched)) {
+          const prevBest = bestMovesMap[pairsCount];
+          if (!prevBest || nextMoves < prevBest) {
+            setBestMovesMap({ ...bestMovesMap, [pairsCount]: nextMoves });
+          }
+        }
       } else {
         setMismatchPair([a, b]);
         timerRef.current = window.setTimeout(() => {
           setFlippedIndices([]);
           setMismatchPair([]);
           timerRef.current = null;
-        }, 700);
+        }, 680);
       }
     }
   };
 
   const matchedPairs = deck.filter((c) => c.matched).length / 2;
   const allWon = matchedPairs === pairsCount;
+  const bestForGrid = bestMovesMap[pairsCount];
 
   return (
     <ClayCard className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {[6, 8].map((p) => (
+        <div className="flex items-center gap-1.5">
+          {[6, 8, 10].map((p) => (
             <button
               key={p}
               type="button"
@@ -100,6 +141,11 @@ export default function MemoryCardMatch() {
           <span>
             Pairs: {matchedPairs}/{pairsCount}
           </span>
+          {bestForGrid && (
+            <span className="text-[#593CE0] dark:text-[#C4B5FD]">
+              Best: {bestForGrid}
+            </span>
+          )}
           <ClayButton size="sm" variant="secondary" onClick={() => resetDeck()}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </ClayButton>
@@ -112,7 +158,11 @@ export default function MemoryCardMatch() {
         </div>
       )}
 
-      <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+      <div
+        className={`grid gap-2.5 sm:gap-3.5 ${
+          pairsCount === 10 ? "grid-cols-4 sm:grid-cols-5" : "grid-cols-4"
+        }`}
+      >
         {deck.map((card, idx) => {
           const isOpen = flippedIndices.includes(idx) || card.matched;
           const isMismatch = mismatchPair.includes(idx);
@@ -135,15 +185,12 @@ export default function MemoryCardMatch() {
                   transform: isOpen ? "rotateY(180deg)" : "rotateY(0deg)",
                 }}
               >
-                {/* Back */}
                 <span
                   className="absolute inset-0 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B6DFF] to-[#6341EC] text-xl font-black text-white shadow-md"
                   style={{ backfaceVisibility: "hidden" }}
                 >
                   ?
                 </span>
-
-                {/* Face */}
                 <span
                   className={`absolute inset-0 flex items-center justify-center rounded-2xl border-2 text-3xl shadow-sm sm:text-4xl ${
                     card.matched

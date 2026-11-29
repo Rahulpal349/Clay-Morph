@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { generateMathQuestion } from "@/lib/fun/games";
+import { type MathQuestion, generateMathQuestion } from "@/lib/fun/games";
+import { useLocalState } from "@/lib/useLocalState";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
+
+const INITIAL_QUESTION: MathQuestion = { prompt: "12 + 15", answer: 27 };
 
 export default function MathSpeedChallenge() {
   const [level, setLevel] = useState<"easy" | "medium" | "hard">("medium");
   const [phase, setPhase] = useState<"idle" | "playing" | "done">("idle");
   const [timeLeft, setTimeLeft] = useState(30);
-  const [question, setQuestion] = useState(() => generateMathQuestion("medium"));
+  const [question, setQuestion] = useState<MathQuestion>(INITIAL_QUESTION);
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
+  const [solvedCount, setSolvedCount] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [bestScore, setBestScore] = useLocalState("claytools:math_best", 0);
   const [wrongShake, setWrongShake] = useState(0);
 
   useEffect(() => {
@@ -32,10 +37,11 @@ export default function MathSpeedChallenge() {
   const start = (nextLevel = level) => {
     setLevel(nextLevel);
     setScore(0);
+    setSolvedCount(0);
     setStreak(0);
     setTimeLeft(30);
     setInput("");
-    setQuestion(generateMathQuestion(nextLevel));
+    setQuestion(generateMathQuestion(nextLevel, 0, question.prompt));
     setPhase("playing");
   };
 
@@ -43,9 +49,14 @@ export default function MathSpeedChallenge() {
     e.preventDefault();
     if (phase !== "playing" || !input.trim()) return;
     if (Number(input) === question.answer) {
-      setScore((s) => s + 1);
-      setStreak((st) => st + 1);
-      setQuestion(generateMathQuestion(level));
+      const nextStreak = streak + 1;
+      const multiplier = nextStreak >= 6 ? 3 : nextStreak >= 3 ? 2 : 1;
+      const nextScore = score + 10 * multiplier;
+      setScore(nextScore);
+      setSolvedCount((c) => c + 1);
+      setStreak(nextStreak);
+      if (nextScore > bestScore) setBestScore(nextScore);
+      setQuestion(generateMathQuestion(level, nextStreak, question.prompt));
       setInput("");
     } else {
       setStreak(0);
@@ -53,6 +64,8 @@ export default function MathSpeedChallenge() {
       setInput("");
     }
   };
+
+  const multiplier = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
 
   return (
     <ClayCard className="mx-auto max-w-xl space-y-5 text-center">
@@ -74,9 +87,10 @@ export default function MathSpeedChallenge() {
             </button>
           ))}
         </div>
-        <div className="flex gap-4 text-sm font-black text-[#1E1B3A] tabular-nums dark:text-white">
+        <div className="flex flex-wrap gap-3 text-xs font-black text-[#1E1B3A] tabular-nums dark:text-white">
           <span>Score: {score}</span>
-          <span>🔥 {streak}</span>
+          <span>🔥 {streak} ({multiplier}x)</span>
+          <span className="text-[#593CE0] dark:text-[#C4B5FD]">Best: {bestScore}</span>
           <span>{timeLeft}s</span>
         </div>
       </div>
@@ -93,7 +107,7 @@ export default function MathSpeedChallenge() {
       {phase === "idle" && (
         <div className="space-y-4 py-6">
           <p className="text-lg font-extrabold text-[#1E1B3A] dark:text-white">
-            Solve as many equations as you can in 30 seconds!
+            Adaptive speed math with combos, division &amp; mystery-number twists!
           </p>
           <ClayButton onClick={() => start()} withArrow>
             Start 30s Challenge
@@ -104,11 +118,20 @@ export default function MathSpeedChallenge() {
       {phase === "playing" && (
         <form key={wrongShake} onSubmit={handleSubmit} className="space-y-4 py-2">
           <div
-            className={`rounded-3xl bg-[#F4F1FF] py-8 text-4xl font-black text-[#1E1B3A] tabular-nums dark:bg-[#1B1735] dark:text-white ${
+            className={`rounded-3xl bg-[#F4F1FF] py-7 text-4xl font-black text-[#1E1B3A] tabular-nums dark:bg-[#1B1735] dark:text-white ${
               wrongShake > 0 ? "animate-clay-shake" : ""
             }`}
           >
-            {question.prompt} = ?
+            {question.tag && (
+              <span className="mb-2 inline-block rounded-full bg-[#FFE8F0] px-3 py-0.5 text-[11px] font-extrabold text-[#BE123C] dark:bg-[#462134] dark:text-[#FDA4AF]">
+                {question.tag} • Bonus Twist
+              </span>
+            )}
+            <div>
+              {question.prompt.includes("=")
+                ? question.prompt
+                : `${question.prompt} = ?`}
+            </div>
           </div>
 
           <div className="flex gap-2.5">
@@ -132,7 +155,7 @@ export default function MathSpeedChallenge() {
       {phase === "done" && (
         <div className="animate-tile-pop space-y-4 rounded-3xl bg-[#E4F8EC] p-6 dark:bg-[#1D3E2E]">
           <p className="text-3xl font-black text-[#15803D] dark:text-[#86EFAC]">
-            🏆 Time&apos;s Up! Score: {score}
+            🏆 Score: {score} ({solvedCount} solved)
           </p>
           <ClayButton onClick={() => start()} withArrow>
             Play Again

@@ -63,47 +63,32 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
         <ToolRightActions slug={tool.slug} toolName={tool.name} />
       </header>
 
-      {/* Main Tool Grid: Full-width workspace through tablet, plus right sidebar on xl desktop */}
-      <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-        <div className="@container min-w-0 space-y-6 xl:col-span-9">
+      {/* Main Tool Workspace: full width by default, or 9/3 split when sponsor slots are enabled */}
+      <div
+        className={
+          SITE_CONFIG.showAdSlots
+            ? "grid gap-6 xl:grid-cols-12 xl:items-start"
+            : ""
+        }
+      >
+        <div
+          className={
+            SITE_CONFIG.showAdSlots
+              ? "@container min-w-0 space-y-6 xl:col-span-9"
+              : "@container min-w-0 space-y-6"
+          }
+        >
           {children}
 
           {/* Below-Result Ad Slot */}
           {SITE_CONFIG.showAdSlots && <AdSlot position="below-result" />}
         </div>
 
-        {/* Clean Sidebar for Quick Summary & Reserved Ad Slot */}
-        <aside
-          className={
-            SITE_CONFIG.showAdSlots
-              ? "grid gap-5 md:grid-cols-2 xl:col-span-3 xl:grid-cols-1"
-              : "xl:col-span-3"
-          }
-        >
-          <div className="clay-card p-5">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-2xl shadow-[inset_0_2px_4px_rgba(255,255,255,0.85)] ${category.tileGradient}`}
-              >
-                {tool.icon}
-              </span>
-              <div>
-                <h2 className="text-sm font-extrabold text-[#1E1B3A] dark:text-white">
-                  Private &amp; Instant
-                </h2>
-                <p className="text-xs font-semibold text-[#5E597B] dark:text-[#B4AED6]">
-                  100% browser execution
-                </p>
-              </div>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed font-semibold text-[#565173] dark:text-[#B8B2D8]">
-              {tool.description}
-            </p>
-          </div>
-
-          <AdSlot position="sidebar" />
-        </aside>
+        {SITE_CONFIG.showAdSlots && (
+          <aside className="xl:col-span-3">
+            <AdSlot position="sidebar" />
+          </aside>
+        )}
       </div>
 
       {/* About / How It Works / Formula / FAQs */}
@@ -120,6 +105,10 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
               About &amp; How It Works
             </h2>
           </div>
+
+          <p className="mt-3 text-sm leading-relaxed font-semibold text-[#5E597B] dark:text-[#B8B2D8]">
+            {tool.description}
+          </p>
 
           <ul className="mt-4 space-y-3">
             {tool.howItWorks.map((step, idx) => (

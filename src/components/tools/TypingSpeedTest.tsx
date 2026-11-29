@@ -2,23 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import {
+  TYPING_PROMPTS,
+  generateProceduralTypingPrompt,
+} from "@/lib/fun/games";
+import { useShuffleDeck } from "@/lib/fun/shuffle-bag";
+import { useLocalState } from "@/lib/useLocalState";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 
-const PROMPTS = [
-  "The quick brown fox jumps cleanly over the lazy violet hound while stars shimmer above.",
-  "Fast fingers glide across smooth keys when focus meets calm steady breathing.",
-  "Every small puzzle sharpens curiosity and turns ordinary afternoons into playful victories.",
-];
-
 export default function TypingSpeedTest() {
-  const [promptIdx, setPromptIdx] = useState(0);
+  const [mode, setMode] = useState<"curated" | "procedural">("curated");
+  const { index: promptIdx, drawNext } = useShuffleDeck(
+    TYPING_PROMPTS.length,
+    "typing-speed"
+  );
+  const [customPrompt, setCustomPrompt] = useState("");
   const [typed, setTyped] = useState("");
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(0);
+  const [bestWpm, setBestWpm] = useLocalState("claytools:typing_best_wpm", 0);
 
-  const target = PROMPTS[promptIdx];
+  const target =
+    mode === "procedural" && customPrompt
+      ? customPrompt
+      : TYPING_PROMPTS[promptIdx] ?? TYPING_PROMPTS[0];
   const finished = typed.length >= target.length;
 
   useEffect(() => {
@@ -27,9 +36,36 @@ export default function TypingSpeedTest() {
     return () => window.clearInterval(id);
   }, [startMs, finished]);
 
+  const resetSame = () => {
+    setTyped("");
+    setStartMs(null);
+    setEndMs(null);
+    setNowMs(0);
+  };
+
+  const switchMode = (nextMode: "curated" | "procedural") => {
+    setMode(nextMode);
+    if (nextMode === "procedural") {
+      setCustomPrompt(generateProceduralTypingPrompt());
+    } else {
+      drawNext();
+    }
+    resetSame();
+  };
+
+  const nextSentence = () => {
+    if (mode === "procedural") {
+      setCustomPrompt(generateProceduralTypingPrompt());
+    } else {
+      drawNext();
+    }
+    resetSame();
+  };
+
   const handleInput = (val: string) => {
     const trimmed = val.slice(0, target.length);
     const now = Date.now();
+    const effectiveStart = !startMs && trimmed.length > 0 ? now : startMs;
     if (!startMs && trimmed.length > 0) {
       setStartMs(now);
       setNowMs(now);
@@ -37,15 +73,16 @@ export default function TypingSpeedTest() {
     setTyped(trimmed);
     if (trimmed.length >= target.length && !endMs) {
       setEndMs(now);
+      if (effectiveStart) {
+        const secs = Math.max(0.5, (now - effectiveStart) / 1000);
+        let hits = 0;
+        for (let i = 0; i < trimmed.length; i++) {
+          if (trimmed[i] === target[i]) hits++;
+        }
+        const finalWpm = Math.round((hits / 5 / secs) * 60);
+        if (finalWpm > bestWpm) setBestWpm(finalWpm);
+      }
     }
-  };
-
-  const reset = (nextIdx = promptIdx) => {
-    setPromptIdx(nextIdx);
-    setTyped("");
-    setStartMs(null);
-    setEndMs(null);
-    setNowMs(0);
   };
 
   const elapsedSec = startMs
@@ -61,6 +98,33 @@ export default function TypingSpeedTest() {
 
   return (
     <ClayCard className="mx-auto max-w-3xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1.5">
+          {(
+            [
+              { id: "curated", label: "Story Passages" },
+              { id: "procedural", label: "Endless Procedural" },
+            ] as const
+          ).map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => switchMode(m.id)}
+              className={`min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-xs font-extrabold ${
+                mode === m.id
+                  ? "bg-[#6D4AF6] text-white"
+                  : "bg-[#F4F1FF] text-[#4F4A6D] dark:bg-[#2A244D] dark:text-[#C5BFE3]"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-black text-[#593CE0] dark:text-[#C4B5FD]">
+          Best: {bestWpm} WPM
+        </span>
+      </div>
+
       <div className="grid grid-cols-3 gap-3 text-center">
         <div className="rounded-2xl bg-[#ECE8FF] p-3.5 dark:bg-[#2E2759]">
           <p className="text-[11px] font-extrabold text-[#5537DF] uppercase dark:text-[#C4B5FD]">
@@ -127,18 +191,14 @@ export default function TypingSpeedTest() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ClayButton variant="secondary" size="sm" onClick={() => reset(promptIdx)}>
+        <ClayButton variant="secondary" size="sm" onClick={resetSame}>
           <span className="inline-flex items-center gap-1.5">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Restart</span>
+            <span>Restart Same</span>
           </span>
         </ClayButton>
-        <ClayButton
-          size="sm"
-          onClick={() => reset((promptIdx + 1) % PROMPTS.length)}
-          withArrow
-        >
-          Next Sentence
+        <ClayButton size="sm" onClick={nextSentence} withArrow>
+          New Prompt
         </ClayButton>
       </div>
     </ClayCard>
