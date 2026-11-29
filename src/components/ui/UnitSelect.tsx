@@ -43,10 +43,10 @@ export function UnitSelect({
         )}
       </div>
 
-      <div className="clay-input relative flex min-w-0 items-center">
+      <div className="clay-input relative flex min-h-[46px] min-w-0 items-center">
         <select
           id={selectId}
-          className={`w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2.5 pr-9 pl-3 text-sm font-bold text-[#1E1B3A] focus:outline-none sm:text-base dark:text-white ${className}`}
+          className={`w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2.5 pr-9 pl-3 text-base font-bold text-[#1E1B3A] focus:outline-none dark:text-white ${className}`}
           {...props}
         >
           {options.map((opt) => (

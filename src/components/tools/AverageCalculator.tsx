@@ -29,7 +29,7 @@ export default function AverageCalculator() {
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
           placeholder="e.g. 12, 18, 24, 30, 42"
-          className="clay-input mt-4 w-full resize-y p-3.5 font-mono text-sm font-bold text-[#1E1B3A] dark:text-white"
+          className="clay-input mt-4 w-full resize-y p-3.5 font-mono text-base font-bold text-[#1E1B3A] sm:text-sm dark:text-white"
         />
 
         {!isEmpty && !calculation.ok && (

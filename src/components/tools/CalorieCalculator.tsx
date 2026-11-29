@@ -79,7 +79,7 @@ export default function CalorieCalculator() {
           error={getVisibleError(age, !cAge.valid ? cAge.error : undefined)}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InputField
             label="Height"
             value={heightCm}
@@ -168,7 +168,7 @@ export default function CalorieCalculator() {
           }
         >
           {res && (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
               {[
                 { label: "Mild Loss (-0.25kg/wk)", value: res.mildWeightLoss, tint: "bg-[#E5F3FF] dark:bg-[#1D354D]" },
                 { label: "Weight Loss (-0.5kg/wk)", value: res.weightLoss, tint: "bg-[#E8FAEF] dark:bg-[#193528]" },

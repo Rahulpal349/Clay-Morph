@@ -49,7 +49,7 @@ export default function HomePage() {
               <p className="text-sm font-extrabold text-[#6F6B8A] dark:text-[#B3ACD6]">
                 Welcome to ClayTools 👋
               </p>
-              <h1 className="text-2xl leading-tight font-black tracking-tight text-[#1E1B3A] sm:text-4xl dark:text-white">
+              <h1 className="text-xl leading-tight font-black tracking-tight text-[#1E1B3A] sm:text-3xl lg:text-4xl dark:text-white">
                 What do you want to calculate today?
               </h1>
             </div>
@@ -132,7 +132,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
           {CATEGORIES.map((category) => (
             <CategoryTile
               key={category.id}

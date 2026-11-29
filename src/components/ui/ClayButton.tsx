@@ -8,9 +8,9 @@ interface ClayButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const SIZE_CLASSES: Record<NonNullable<ClayButtonProps["size"]>, string> = {
-  sm: "h-9 px-4 text-xs gap-2",
-  md: "h-11 px-5 text-sm gap-2.5",
-  lg: "h-13 px-6 text-base gap-3",
+  sm: "min-h-10 px-4 py-2 text-xs gap-2",
+  md: "min-h-11 px-5 py-2.5 text-sm gap-2.5",
+  lg: "min-h-[52px] px-6 py-3 text-base gap-3",
 };
 
 export function ClayButton({

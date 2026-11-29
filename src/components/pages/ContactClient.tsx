@@ -84,7 +84,7 @@ export function ContactClient() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell us which tool or feature you'd love to see..."
-                className="clay-input w-full resize-y px-3.5 py-2.5 text-sm font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#767196] dark:text-white dark:placeholder:text-[#9690BC]"
+                className="clay-input w-full resize-y px-3.5 py-2.5 text-base font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#767196] sm:text-sm dark:text-white dark:placeholder:text-[#9690BC]"
               />
             </div>
 

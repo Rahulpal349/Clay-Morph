@@ -50,7 +50,7 @@ export function InputField({
       )}
 
       <div
-        className={`clay-input flex min-w-0 items-center gap-1.5 px-3 py-2.5 ${
+        className={`clay-input flex min-h-[46px] min-w-0 items-center gap-1.5 px-3 py-2.5 ${
           error
             ? "!border-[#F43F5E] focus-within:!shadow-[0_0_0_4px_rgba(244,63,94,0.16)]"
             : ""

@@ -51,7 +51,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
               </Link>
             </div>
 
-            <h1 className="mt-1 truncate text-2xl font-black tracking-tight text-[#1E1B3A] sm:text-3xl dark:text-white">
+            <h1 className="mt-1 text-xl leading-tight font-black tracking-tight text-[#1E1B3A] sm:text-3xl dark:text-white">
               {tool.name}
             </h1>
           </div>
@@ -60,9 +60,9 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
         <ToolRightActions slug={tool.slug} toolName={tool.name} />
       </header>
 
-      {/* Main Tool Grid: Interactive Workspace + Clean Sidebar */}
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-6 lg:col-span-8 xl:col-span-9">
+      {/* Main Tool Grid: Full-width workspace through tablet, plus right sidebar on xl desktop */}
+      <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+        <div className="@container min-w-0 space-y-6 xl:col-span-9">
           {children}
 
           {/* Below-Result Ad Slot */}
@@ -70,7 +70,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
         </div>
 
         {/* Clean Sidebar for Quick Summary & Reserved Ad Slot */}
-        <aside className="space-y-5 lg:col-span-4 xl:col-span-3">
+        <aside className="grid gap-5 md:grid-cols-2 xl:col-span-3 xl:grid-cols-1">
           <div className="clay-card p-5">
             <div className="flex items-center gap-3">
               <span

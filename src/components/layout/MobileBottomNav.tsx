@@ -38,7 +38,8 @@ export function MobileBottomNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5CFC] ${
+                aria-current={active ? "page" : undefined}
+                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5CFC] ${
                   active
                     ? "bg-[#EFEAFF] text-[#593CE0] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:bg-[#2C2555] dark:text-[#C4B5FD]"
                     : "text-[#5E597B] hover:text-[#1E1B3A] dark:text-[#B4AED6] dark:hover:text-white"

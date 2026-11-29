@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "@/config/site.config";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-[#7C5CFC]/10 bg-white/60 pb-24 backdrop-blur-md md:pb-10 dark:border-[#A78BFA]/12 dark:bg-[#17142C]/70">
+    <footer className="mt-16 border-t border-[#7C5CFC]/10 bg-white/60 pb-[calc(6rem+env(safe-area-inset-bottom))] backdrop-blur-md md:pb-10 dark:border-[#A78BFA]/12 dark:bg-[#17142C]/70">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">

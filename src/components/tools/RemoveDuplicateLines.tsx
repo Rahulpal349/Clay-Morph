@@ -61,7 +61,7 @@ export default function RemoveDuplicateLines() {
             value={text}
             placeholder="Paste lines here (one item per line)..."
             onChange={(e) => setText(e.target.value)}
-            className="clay-input w-full resize-y p-3.5 font-mono text-sm font-semibold text-[#1E1B3A] dark:text-white"
+            className="clay-input w-full resize-y p-3.5 font-mono text-base font-semibold text-[#1E1B3A] sm:text-sm dark:text-white"
           />
         </div>
 
@@ -77,7 +77,7 @@ export default function RemoveDuplicateLines() {
             rows={8}
             readOnly
             value={result.cleaned}
-            className="clay-input w-full resize-y bg-[#F5F2FF] p-3.5 font-mono text-sm font-bold text-[#1E1B3A] dark:bg-[#191632] dark:text-white"
+            className="clay-input w-full resize-y bg-[#F5F2FF] p-3.5 font-mono text-base font-bold text-[#1E1B3A] sm:text-sm dark:bg-[#191632] dark:text-white"
           />
         </div>
       </div>

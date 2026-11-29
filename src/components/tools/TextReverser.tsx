@@ -48,7 +48,7 @@ export default function TextReverser() {
             value={text}
             placeholder="Enter text to reverse..."
             onChange={(e) => setText(e.target.value)}
-            className="clay-input w-full resize-y p-3.5 text-sm font-semibold text-[#1E1B3A] dark:text-white"
+            className="clay-input w-full resize-y p-3.5 text-base font-semibold text-[#1E1B3A] sm:text-sm dark:text-white"
           />
         </div>
 
@@ -64,7 +64,7 @@ export default function TextReverser() {
             rows={6}
             readOnly
             value={output}
-            className="clay-input w-full resize-y bg-[#F5F2FF] p-3.5 text-sm font-bold text-[#1E1B3A] dark:bg-[#191632] dark:text-white"
+            className="clay-input w-full resize-y bg-[#F5F2FF] p-3.5 text-base font-bold text-[#1E1B3A] sm:text-sm dark:bg-[#191632] dark:text-white"
           />
         </div>
       </div>

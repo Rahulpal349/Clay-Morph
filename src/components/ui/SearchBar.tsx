@@ -141,7 +141,7 @@ export function SearchBar({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="w-full bg-transparent py-2 text-sm font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#8E89A8] focus:outline-none sm:text-base dark:text-white dark:placeholder:text-[#7E78A3] [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 w-full bg-transparent py-2 text-base font-bold text-[#1E1B3A] placeholder:font-semibold placeholder:text-[#6B658B] focus:outline-none dark:text-white dark:placeholder:text-[#9690BC] [&::-webkit-search-cancel-button]:hidden"
           />
 
           {query && (
@@ -152,7 +152,7 @@ export function SearchBar({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#8E89A8] hover:bg-[#F2EEFF] hover:text-[#1E1B3A] dark:hover:bg-[#2C2654] dark:hover:text-white"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6B658B] hover:bg-[#F2EEFF] hover:text-[#1E1B3A] dark:text-[#B4AED6] dark:hover:bg-[#2C2654] dark:hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -161,7 +161,7 @@ export function SearchBar({
           <button
             type="submit"
             aria-label="Search"
-            className="clay-cta flex h-10 shrink-0 cursor-pointer items-center gap-1.5 px-4 text-xs font-extrabold sm:px-5 sm:text-sm"
+            className="clay-cta flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-4 text-xs font-extrabold sm:px-5 sm:text-sm"
           >
             <span className="hidden sm:inline">Find Tool</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

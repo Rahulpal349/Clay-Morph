@@ -40,7 +40,7 @@ export default function RandomNamePicker() {
           value={rawList}
           onChange={(e) => setRawList(e.target.value)}
           placeholder="One name per line or comma-separated..."
-          className="clay-input w-full resize-y p-3.5 text-sm font-bold text-[#1E1B3A] dark:text-white"
+          className="clay-input w-full resize-y p-3.5 text-base font-bold text-[#1E1B3A] sm:text-sm dark:text-white"
         />
 
         <InputField

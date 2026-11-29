@@ -37,8 +37,8 @@ export default function FuelCostCalculator() {
           Trip &amp; Efficiency
         </h2>
 
-        <div className="grid grid-cols-12 gap-2.5">
-          <div className="col-span-8">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <div className="sm:col-span-8">
             <InputField
               label="Trip Distance"
               type="text"
@@ -50,7 +50,7 @@ export default function FuelCostCalculator() {
               error={getVisibleError(distance, !cDist.valid ? cDist.error : undefined)}
             />
           </div>
-          <div className="col-span-4">
+          <div className="sm:col-span-4">
             <UnitSelect
               label="Unit"
               value={distanceUnit}
@@ -63,7 +63,7 @@ export default function FuelCostCalculator() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InputField
             label="Efficiency"
             type="text"

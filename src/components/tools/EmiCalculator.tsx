@@ -166,8 +166,8 @@ export default function EmiCalculator() {
                 </div>
               </div>
 
-              <div className="max-h-48 overflow-y-auto rounded-2xl border border-[#7C5CFC]/10 dark:border-[#A78BFA]/15">
-                <table className="w-full text-left text-xs">
+              <div className="max-h-56 overflow-auto rounded-2xl border border-[#7C5CFC]/10 dark:border-[#A78BFA]/15">
+                <table className="w-full min-w-[340px] text-left text-xs">
                   <thead className="bg-[#F4F1FF] text-[11px] font-extrabold text-[#5D5780] uppercase dark:bg-[#26204A] dark:text-[#C5BFE3]">
                     <tr>
                       <th className="px-3 py-2">Year</th>
