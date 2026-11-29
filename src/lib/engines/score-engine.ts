@@ -491,6 +491,13 @@ export function evaluateIllusionScore(errorPcts: number[]): ComputedScoreResult 
   };
 }
 
+/**
+ * High-resolution monotonic timestamp helper for client event timing.
+ */
+export function nowPerfMs(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
 const LEADERBOARD_PREFIX = "claytools:real_scores:";
 
 export function getRealLocalScores(gameId: GameConfig["id"]): RealScoreEntry[] {
@@ -507,11 +514,16 @@ export function getRealLocalScores(gameId: GameConfig["id"]): RealScoreEntry[] {
 
 export function saveRealLocalScore(
   gameId: GameConfig["id"],
-  entry: RealScoreEntry,
+  entry: Omit<RealScoreEntry, "timestamp"> & { timestamp?: number },
   higherIsBetter: boolean
 ): RealScoreEntry[] {
+  const normalized: RealScoreEntry = {
+    score: entry.score,
+    label: entry.label,
+    timestamp: entry.timestamp ?? Date.now(),
+  };
   const existing = getRealLocalScores(gameId);
-  const next = [...existing, entry]
+  const next = [...existing, normalized]
     .sort((a, b) => (higherIsBetter ? b.score - a.score : a.score - b.score))
     .slice(0, 5);
   if (typeof window !== "undefined") {

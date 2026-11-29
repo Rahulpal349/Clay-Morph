@@ -7,8 +7,18 @@ import {
   pickSeededItem,
 } from "@/lib/engines/random";
 import {
+  evaluateAstigmatismScore,
+  evaluateBlindSpotScore,
+  evaluateChimpScore,
   evaluateColorBlindScore,
+  evaluateEyeSharpnessScore,
+  evaluateIllusionScore,
+  evaluateMentalMathScore,
+  evaluateNumberMemoryScore,
   evaluateReactionScore,
+  evaluateSequenceMemoryScore,
+  evaluateStroopScore,
+  evaluateTimePerceptionScore,
   evaluateWheelSession,
 } from "@/lib/engines/score-engine";
 import {
@@ -30,8 +40,17 @@ describe("Core Game & Surprise Engines", () => {
         expect(new Set(tier.messages).size).toBe(tier.messages.length);
       }
     }
-    expect(GAMES_CONFIG["color-blind-test"].isHealthRelated).toBe(true);
-    expect(GAMES_CONFIG["color-blind-test"].disclaimer).toContain("not a medical diagnosis");
+    expect(Object.keys(GAMES_CONFIG).length).toBe(13);
+    const healthIds = [
+      "color-blind-test",
+      "eye-sharpness-test",
+      "astigmatism-test",
+      "blind-spot-test",
+    ] as const;
+    for (const id of healthIds) {
+      expect(GAMES_CONFIG[id].isHealthRelated).toBe(true);
+      expect(GAMES_CONFIG[id].disclaimer).toContain("not a medical diagnosis");
+    }
   });
 
   it("provides unbiased crypto integers and zero-repeat ShuffleBag", () => {
@@ -111,5 +130,67 @@ describe("Core Game & Surprise Engines", () => {
 
     const nightCheck = checkContextualEasterEggs(new Date("2026-11-29T02:30:00"));
     expect(nightCheck.badgeIds).toContain("night-owl");
+  });
+
+  it("computes genuine Vision scores (Eye Sharpness, Astigmatism, Blind Spot)", () => {
+    const sharpness = evaluateEyeSharpnessScore(
+      [
+        { snellen: "6/60", correct: true, weight: 1 },
+        { snellen: "6/12", correct: true, weight: 2 },
+        { snellen: "6/6", correct: false, weight: 2 },
+      ],
+      "left"
+    );
+    expect(sharpness.primaryScore).toBe(60);
+    expect(sharpness.displayValue).toContain("6/12");
+    expect(sharpness.breakdown.find((b) => b.label === "Eye Tested")?.value).toBe("Left Eye");
+
+    const astig = evaluateAstigmatismScore("uniform", "slight", "12-6");
+    expect(astig.primaryScore).toBe(83);
+    expect(astig.breakdown.find((b) => b.label === "Clock Axis Noted")?.value).toBe("12-6");
+
+    const blind = evaluateBlindSpotScore(14.5, 16.0);
+    expect(blind.primaryScore).toBe(100);
+    const blindMiss = evaluateBlindSpotScore(null, 25);
+    expect(blindMiss.primaryScore).toBeLessThan(60);
+  });
+
+  it("computes genuine Brain & Memory scores (Sequence, Number, Chimp, Stroop, Mental Math)", () => {
+    const seq = evaluateSequenceMemoryScore(8, 25, 400);
+    expect(seq.primaryScore).toBe(875);
+    expect(seq.breakdown.find((b) => b.label === "Speed Bonus")?.value).toBe("+50 pts");
+
+    const num = evaluateNumberMemoryScore(9);
+    expect(num.primaryScore).toBe(9);
+    expect(num.percentileEstimate).toBeGreaterThan(80);
+
+    const chimp = evaluateChimpScore(11, 1);
+    expect(chimp.primaryScore).toBe(11);
+    expect(chimp.breakdown.find((b) => b.label === "Strikes Used")?.value).toBe("1 / 3");
+
+    const stroop = evaluateStroopScore([
+      { congruent: true, correct: true, reactionMs: 600 },
+      { congruent: false, correct: true, reactionMs: 780 },
+      { congruent: false, correct: false, reactionMs: 900 },
+    ]);
+    expect(stroop.primaryScore).toBe(67);
+    expect(stroop.breakdown.find((b) => b.label === "Stroop Effect")?.value).toBe("+180 ms");
+
+    const math = evaluateMentalMathScore(9, 10, 2200, 15);
+    expect(math.primaryScore).toBe(63 + 20 + 15);
+  });
+
+  it("computes genuine Time Perception & Optical Illusion error scores", () => {
+    const timeGood = evaluateTimePerceptionScore([9850, 10150, 10000]);
+    expect(timeGood.primaryScore).toBe(99);
+    expect(timeGood.breakdown.find((b) => b.label === "Clock Bias")?.value).toBe("Balanced Clock");
+
+    const timeEarly = evaluateTimePerceptionScore([8200, 8800]);
+    expect(timeEarly.primaryScore).toBe(85);
+    expect(timeEarly.breakdown.find((b) => b.label === "Clock Bias")?.value).toBe("Runs Fast (Stops Early)");
+
+    const illusion = evaluateIllusionScore([2.5, 5.5, 4.0]);
+    expect(illusion.primaryScore).toBe(96);
+    expect(illusion.breakdown.find((b) => b.label === "Tests Completed")?.value).toBe("3");
   });
 });

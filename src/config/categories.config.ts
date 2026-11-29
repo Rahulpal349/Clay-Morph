@@ -145,7 +145,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     name: "Health",
     shortName: "Health",
     description:
-      "Body Mass Index (BMI) and daily calorie & TDEE calculators with clear visual ranges.",
+      "Body Mass Index (BMI), daily calorie & TDEE calculators, and non-diagnostic Vision & Eye awareness tests.",
     emoji: "💗",
     theme: "pink",
     tileGradient:

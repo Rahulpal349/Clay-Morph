@@ -153,7 +153,7 @@ export default function EyeSharpnessTest() {
       const badgeRes = unlockBadges(config.id, badgeIds);
       const saved = saveRealLocalScore(
         config.id,
-        { score: evalRes.primaryScore, label: evalRes.displayValue, timestamp: Date.now() },
+        { score: evalRes.primaryScore, label: evalRes.displayValue },
         true
       );
 
