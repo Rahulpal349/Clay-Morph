@@ -37,9 +37,14 @@ export function RecentToolsRow() {
       </div>
 
       {resolvedTools.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {resolvedTools.slice(0, 6).map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} compact />
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {resolvedTools.slice(0, 6).map((tool, index) => (
+            <div
+              key={tool.slug}
+              className={index >= 4 ? "hidden md:block" : undefined}
+            >
+              <ToolCard tool={tool} compact />
+            </div>
           ))}
         </div>
       ) : (

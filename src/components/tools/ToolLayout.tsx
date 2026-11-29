@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronDown, HelpCircle, Info, Sparkles } from "lucide-react";
 import { CATEGORY_MAP } from "@/config/categories.config";
+import { SITE_CONFIG } from "@/config/site.config";
 import type { ToolMetadata } from "@/config/tools.config";
 import { getRelatedTools } from "@/config/tools.config";
 import {
@@ -31,9 +32,11 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-5 pb-12 sm:px-6 sm:pt-8">
       {/* Header Ad Slot */}
-      <div className="mb-5">
-        <AdSlot position="header" />
-      </div>
+      {SITE_CONFIG.showAdSlots && (
+        <div className="mb-5">
+          <AdSlot position="header" />
+        </div>
+      )}
 
       {/* Tool Page Header: Back button, Tool Name, Favorite heart button */}
       <header className="mb-6 flex items-center justify-between gap-3">
@@ -66,11 +69,17 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
           {children}
 
           {/* Below-Result Ad Slot */}
-          <AdSlot position="below-result" />
+          {SITE_CONFIG.showAdSlots && <AdSlot position="below-result" />}
         </div>
 
         {/* Clean Sidebar for Quick Summary & Reserved Ad Slot */}
-        <aside className="grid gap-5 md:grid-cols-2 xl:col-span-3 xl:grid-cols-1">
+        <aside
+          className={
+            SITE_CONFIG.showAdSlots
+              ? "grid gap-5 md:grid-cols-2 xl:col-span-3 xl:grid-cols-1"
+              : "xl:col-span-3"
+          }
+        >
           <div className="clay-card p-5">
             <div className="flex items-center gap-3">
               <span

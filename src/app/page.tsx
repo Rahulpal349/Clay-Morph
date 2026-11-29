@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Flame, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Flame, Sparkles } from "lucide-react";
 import { CATEGORIES } from "@/config/categories.config";
+import { SITE_CONFIG } from "@/config/site.config";
 import {
   TOOLS_REGISTRY,
   getPopularTools,
@@ -34,7 +35,7 @@ export default function HomePage() {
   const totalTools = TOOLS_REGISTRY.length;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-6 sm:pt-8">
+    <div className="mx-auto max-w-6xl px-4 pt-5 pb-6 sm:px-6 sm:pt-8 sm:pb-8">
       {/* Greeting Hero */}
       <section aria-label="Welcome and search">
         <div className="flex items-start justify-between gap-4">
@@ -90,17 +91,6 @@ export default function HomePage() {
                 Every calculator and converter runs directly inside your browser
                 with zero sign-up, instant live results, and saved favorites.
               </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-extrabold text-white/95">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
-                  <Zap className="h-3.5 w-3.5 text-[#FDE047]" aria-hidden="true" />
-                  Live as you type
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#86EFAC]" aria-hidden="true" />
-                  Zero server tracking
-                </span>
-              </div>
             </div>
 
             <div className="shrink-0">
@@ -144,9 +134,11 @@ export default function HomePage() {
       </section>
 
       {/* Header / Home Reserved Sponsor Slot */}
-      <div className="mt-8">
-        <AdSlot position="header" />
-      </div>
+      {SITE_CONFIG.showAdSlots && (
+        <div className="mt-8">
+          <AdSlot position="header" />
+        </div>
+      )}
 
       {/* Popular Tools Row */}
       <section aria-label="Popular tools" className="mt-9">
@@ -165,9 +157,14 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {popularTools.slice(0, 9).map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} />
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {popularTools.slice(0, 9).map((tool, index) => (
+            <div
+              key={tool.slug}
+              className={index >= 4 ? "hidden md:block" : undefined}
+            >
+              <ToolCard tool={tool} />
+            </div>
           ))}
         </div>
       </section>

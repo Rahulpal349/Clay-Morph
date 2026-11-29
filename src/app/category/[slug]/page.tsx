@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { CATEGORIES, getCategoryBySlug } from "@/config/categories.config";
+import { SITE_CONFIG } from "@/config/site.config";
 import { getPopularTools, getToolsByCategory } from "@/config/tools.config";
 import { buildPageMetadata } from "@/lib/seo";
 import { ToolCard } from "@/components/ui/ToolCard";
@@ -87,9 +88,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </div>
       </section>
 
-      <div className="mt-6">
-        <AdSlot position="header" />
-      </div>
+      {SITE_CONFIG.showAdSlots && (
+        <div className="mt-6">
+          <AdSlot position="header" />
+        </div>
+      )}
 
       <section aria-label={`${category.name} tools list`} className="mt-8">
         {tools.length > 0 ? (
