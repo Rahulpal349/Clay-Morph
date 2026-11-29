@@ -17,19 +17,17 @@ function formatClock(totalSeconds: number): string {
 }
 
 export default function CountdownTimer() {
-  const [hours, setHours] = useState("0");
-  const [minutes, setMinutes] = useState("5");
-  const [seconds, setSeconds] = useState("0");
+  const [hours, setHours] = useState("");
+  const [minutes, setMinutes] = useState("");
+  const [seconds, setSeconds] = useState("");
 
-  const configuredSeconds = Math.max(
-    1,
+  const configuredSeconds =
     (Math.max(0, Number(hours) || 0) * 3600) +
-      (Math.max(0, Number(minutes) || 0) * 60) +
-      Math.max(0, Number(seconds) || 0)
-  );
+    (Math.max(0, Number(minutes) || 0) * 60) +
+    Math.max(0, Number(seconds) || 0);
 
-  const [remainingSeconds, setRemainingSeconds] = useState(300);
-  const [totalSeconds, setTotalSeconds] = useState(300);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [totalSeconds, setTotalSeconds] = useState(0);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
 
@@ -71,7 +69,7 @@ export default function CountdownTimer() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Set Duration
         </h2>
@@ -79,27 +77,27 @@ export default function CountdownTimer() {
         <div className="grid grid-cols-3 gap-2.5">
           <InputField
             label="Hours"
-            type="number"
-            min={0}
-            max={99}
+            type="text"
+            inputMode="numeric"
+            placeholder="00"
             value={hours}
-            onChange={(e) => setHours(e.target.value)}
+            onChange={(e) => setHours(e.target.value.replace(/\D/g, "").slice(0, 2))}
           />
           <InputField
             label="Minutes"
-            type="number"
-            min={0}
-            max={59}
+            type="text"
+            inputMode="numeric"
+            placeholder="05"
             value={minutes}
-            onChange={(e) => setMinutes(e.target.value)}
+            onChange={(e) => setMinutes(e.target.value.replace(/\D/g, "").slice(0, 2))}
           />
           <InputField
             label="Seconds"
-            type="number"
-            min={0}
-            max={59}
+            type="text"
+            inputMode="numeric"
+            placeholder="00"
             value={seconds}
-            onChange={(e) => setSeconds(e.target.value)}
+            onChange={(e) => setSeconds(e.target.value.replace(/\D/g, "").slice(0, 2))}
           />
         </div>
 
@@ -126,7 +124,7 @@ export default function CountdownTimer() {
         </div>
       </ClayCard>
 
-      <ClayCard className="flex flex-col items-center justify-center text-center md:col-span-7" padding="lg">
+      <ClayCard className="flex flex-col items-center justify-center text-center md:col-span-6" padding="lg">
         {finished ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3.5 py-1 text-xs font-extrabold text-[#15803D] dark:bg-[#193A2A] dark:text-[#86EFAC]">
             <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
@@ -152,9 +150,15 @@ export default function CountdownTimer() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <ClayButton
             size="lg"
+            disabled={!running && remainingSeconds === 0 && configuredSeconds === 0 && totalSeconds === 0}
             onClick={() => {
               setFinished(false);
-              if (remainingSeconds === 0) setRemainingSeconds(totalSeconds);
+              if (!running && remainingSeconds === 0) {
+                const nextSec = totalSeconds > 0 ? totalSeconds : configuredSeconds;
+                if (nextSec <= 0) return;
+                setTotalSeconds(nextSec);
+                setRemainingSeconds(nextSec);
+              }
               setRunning((r) => !r);
             }}
           >
@@ -167,7 +171,7 @@ export default function CountdownTimer() {
               ) : (
                 <>
                   <Play className="h-4 w-4" aria-hidden="true" />
-                  <span>{remainingSeconds === 0 ? "Restart" : "Start"}</span>
+                  <span>{totalSeconds > 0 && remainingSeconds === 0 ? "Restart" : "Start"}</span>
                 </>
               )}
             </span>

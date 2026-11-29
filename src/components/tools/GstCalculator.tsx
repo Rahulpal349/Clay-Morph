@@ -4,19 +4,20 @@ import { useMemo, useState } from "react";
 import { Receipt } from "lucide-react";
 import { calculateGst } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function GstCalculator() {
-  const [amount, setAmount] = useState("1000");
-  const [rate, setRate] = useState("18");
+  const [amount, setAmount] = useState("");
+  const [rate, setRate] = useState("");
   const [mode, setMode] = useState<"exclusive" | "inclusive">("exclusive");
 
   const cAmount = validateNumberInput(amount, { label: "Amount", allowNegative: false });
   const cRate = validateNumberInput(rate, { label: "GST / VAT Rate (%)", allowNegative: false, max: 100 });
+  const isEmpty = amount.trim() === "" || rate.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cAmount.valid || cAmount.value === undefined) return { ok: false as const, error: cAmount.error ?? "" };
@@ -43,9 +44,7 @@ export default function GstCalculator() {
                 type="button"
                 onClick={() => setMode(opt.id)}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold transition-all ${
-                  mode === opt.id
-                    ? "bg-[#7C5CFC] text-white"
-                    : "text-[#6D688A] dark:text-[#A8A2CA]"
+                  mode === opt.id ? "bg-[#7C5CFC] text-white" : "text-[#6D688A] dark:text-[#A8A2CA]"
                 }`}
               >
                 {opt.label}
@@ -59,9 +58,10 @@ export default function GstCalculator() {
           type="text"
           inputMode="decimal"
           value={amount}
+          placeholder="e.g. 1000"
           onChange={(e) => setAmount(e.target.value)}
           leftIcon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-          error={!cAmount.valid ? cAmount.error : undefined}
+          error={getVisibleError(amount, !cAmount.valid ? cAmount.error : undefined)}
         />
 
         <div>
@@ -70,9 +70,10 @@ export default function GstCalculator() {
             type="text"
             inputMode="decimal"
             value={rate}
+            placeholder="e.g. 18"
             onChange={(e) => setRate(e.target.value)}
             unitBadge="%"
-            error={!cRate.valid ? cRate.error : undefined}
+            error={getVisibleError(rate, !cRate.valid ? cRate.error : undefined)}
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {["5", "10", "12", "18", "20", "28"].map((preset) => (
@@ -97,15 +98,19 @@ export default function GstCalculator() {
         <ResultCard
           title={mode === "exclusive" ? "Gross Total (incl. Tax)" : "Net Amount (excl. Tax)"}
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter an amount and choose or type a GST/VAT rate."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Net: ${formatNumber(calculation.netAmount, { maximumFractionDigits: 2 })} | Tax (${rate}%): ${formatNumber(calculation.gstAmount, { maximumFractionDigits: 2 })} | Total: ${formatNumber(calculation.grossAmount, { maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setAmount("1000");
-            setRate("18");
+            setAmount("");
+            setRate("");
             setMode("exclusive");
           }}
           badge={

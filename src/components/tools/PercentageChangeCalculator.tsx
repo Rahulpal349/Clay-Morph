@@ -4,26 +4,23 @@ import { useMemo, useState } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { calculatePercentageChange } from "@/lib/calculators/math";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function PercentageChangeCalculator() {
-  const [rawFrom, setRawFrom] = useState("120");
-  const [rawTo, setRawTo] = useState("156");
+  const [rawFrom, setRawFrom] = useState("");
+  const [rawTo, setRawTo] = useState("");
 
   const checkFrom = validateNumberInput(rawFrom, { label: "Initial Value" });
   const checkTo = validateNumberInput(rawTo, { label: "New Value" });
+  const isEmpty = rawFrom.trim() === "" || rawTo.trim() === "";
 
   const calculation = useMemo(() => {
-    if (!checkFrom.valid || checkFrom.value === undefined) {
-      return { ok: false as const, error: checkFrom.error ?? "Invalid start value" };
-    }
-    if (!checkTo.valid || checkTo.value === undefined) {
-      return { ok: false as const, error: checkTo.error ?? "Invalid new value" };
-    }
+    if (!checkFrom.valid || checkFrom.value === undefined) return { ok: false as const, error: checkFrom.error ?? "" };
+    if (!checkTo.valid || checkTo.value === undefined) return { ok: false as const, error: checkTo.error ?? "" };
     return calculatePercentageChange(checkFrom.value, checkTo.value);
   }, [checkFrom, checkTo]);
 
@@ -38,16 +35,18 @@ export default function PercentageChangeCalculator() {
           type="text"
           inputMode="decimal"
           value={rawFrom}
+          placeholder="e.g. 120"
           onChange={(e) => setRawFrom(e.target.value)}
-          error={!checkFrom.valid ? checkFrom.error : undefined}
+          error={getVisibleError(rawFrom, !checkFrom.valid ? checkFrom.error : undefined)}
         />
         <InputField
           label="Final Value"
           type="text"
           inputMode="decimal"
           value={rawTo}
+          placeholder="e.g. 156"
           onChange={(e) => setRawTo(e.target.value)}
-          error={!checkTo.valid ? checkTo.error : undefined}
+          error={getVisibleError(rawTo, !checkTo.valid ? checkTo.error : undefined)}
         />
       </ClayCard>
 
@@ -55,15 +54,15 @@ export default function PercentageChangeCalculator() {
         <ResultCard
           title="Percentage Change"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={isEmpty ? "Enter initial and final values to compare." : (!calculation.ok ? calculation.error : "")}
           copyText={
             calculation.ok
               ? `${calculation.percentChange > 0 ? "+" : ""}${formatNumber(calculation.percentChange)}% (Difference: ${formatNumber(calculation.absoluteDiff)})`
               : ""
           }
           onReset={() => {
-            setRawFrom("120");
-            setRawTo("156");
+            setRawFrom("");
+            setRawTo("");
           }}
           badge={
             calculation.ok && (

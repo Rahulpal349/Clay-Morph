@@ -5,7 +5,7 @@ import { ArrowLeftRight, Gauge } from "lucide-react";
 import { UNIT_GROUPS, convertLinearUnit, convertToAllUnits } from "@/lib/units";
 import { formatNumber } from "@/lib/format";
 import { getToolPreference, setToolPreference } from "@/lib/storage";
-import { validateNumberInput } from "@/lib/validation";
+import { validateNumberInput, getVisibleError } from "@/lib/validation";
 import { useClay } from "@/components/providers/ClayProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
@@ -35,7 +35,7 @@ export function GenericUnitConverter({
   prefKey,
   title = "Measurement",
   badgeColorClass = "bg-[#E4F8EC] text-[#15803D] dark:bg-[#1D3E2E] dark:text-[#86EFAC]",
-  defaultValue = "1",
+  defaultValue = "",
   defaultFrom,
   defaultTo,
   samples = ["1", "10", "50", "100"],
@@ -44,7 +44,7 @@ export function GenericUnitConverter({
   const { hydrated } = useClay();
   const group = UNIT_GROUPS[groupId];
 
-  const [rawValue, setRawValue] = useState(defaultValue);
+  const [rawValue, setRawValue] = useState("");
   const [unitOverride, setUnitOverride] = useState<UnitPrefs | null>(null);
   const [swapping, setSwapping] = useState(false);
 
@@ -76,7 +76,7 @@ export function GenericUnitConverter({
   };
 
   const handleReset = () => {
-    setRawValue(defaultValue);
+    setRawValue("");
     updateUnits(defaultFrom, defaultTo);
   };
 
@@ -143,10 +143,10 @@ export function GenericUnitConverter({
             inputMode="decimal"
             value={rawValue}
             onChange={(e) => setRawValue(e.target.value)}
-            placeholder={`e.g. ${defaultValue}`}
+            placeholder={defaultValue ? `e.g. ${defaultValue}` : "Enter value"}
             leftIcon={<Gauge className="h-4 w-4" aria-hidden="true" />}
             unitBadge={fromUnit.symbol}
-            error={!parsed.valid ? parsed.error : undefined}
+            error={getVisibleError(rawValue, !parsed.valid ? parsed.error : undefined)}
           />
 
           <div className="flex flex-wrap gap-1.5">
@@ -231,7 +231,11 @@ export function GenericUnitConverter({
         <ResultCard
           title={`Converted ${group.name}`}
           hasError={hasError}
-          emptyMessage={parsed.error ?? "Enter a valid number to convert."}
+          emptyMessage={
+            rawValue.trim() === ""
+              ? `Enter a ${group.name.toLowerCase()} value to convert.`
+              : (parsed.error ?? "Enter a valid number to convert.")
+          }
           copyText={copySummary}
           shareTitle={`${group.name} Converter on ClayTools`}
           onReset={handleReset}

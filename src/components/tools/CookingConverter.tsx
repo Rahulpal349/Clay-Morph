@@ -9,7 +9,7 @@ import {
   convertCookingMeasurement,
 } from "@/lib/calculators/converters";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -17,7 +17,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function CookingConverter() {
-  const [amount, setAmount] = useState("1");
+  const [amount, setAmount] = useState("");
   const [ingredient, setIngredient] = useState("flour");
   const [fromUnit, setFromUnit] = useState<CookingUnitId>("cup");
   const [toUnit, setToUnit] = useState<CookingUnitId>("g");
@@ -56,9 +56,10 @@ export default function CookingConverter() {
           type="text"
           inputMode="decimal"
           value={amount}
+          placeholder="e.g. 1"
           onChange={(e) => setAmount(e.target.value)}
           leftIcon={<ChefHat className="h-4 w-4" aria-hidden="true" />}
-          error={!parsed.valid ? parsed.error : undefined}
+          error={getVisibleError(amount, !parsed.valid ? parsed.error : undefined)}
         />
 
         <UnitSelect
@@ -102,14 +103,18 @@ export default function CookingConverter() {
         <ResultCard
           title="Kitchen Conversion"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            amount.trim() === ""
+              ? "Enter an ingredient quantity to convert across kitchen units."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `${amount} ${fromUnit} (${ingredient}) = ${formatNumber(calculation.converted)} ${toMeta.symbol}`
               : ""
           }
           onReset={() => {
-            setAmount("1");
+            setAmount("");
             setIngredient("flour");
             setFromUnit("cup");
             setToUnit("g");

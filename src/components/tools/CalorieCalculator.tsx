@@ -8,7 +8,7 @@ import {
   calculateCalories,
 } from "@/lib/calculators/health";
 import { formatInteger } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -17,14 +17,17 @@ import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function CalorieCalculator() {
   const [sex, setSex] = useState<BiologicalSex>("male");
-  const [age, setAge] = useState("28");
-  const [heightCm, setHeightCm] = useState("175");
-  const [weightKg, setWeightKg] = useState("70");
+  const [age, setAge] = useState("");
+  const [heightCm, setHeightCm] = useState("");
+  const [weightKg, setWeightKg] = useState("");
   const [activity, setActivity] = useState("1.55");
 
   const cAge = validateNumberInput(age, { label: "Age", min: 10, max: 110, integerOnly: true });
   const cH = validateNumberInput(heightCm, { label: "Height (cm)", min: 80, max: 260 });
   const cW = validateNumberInput(weightKg, { label: "Weight (kg)", min: 20, max: 400 });
+
+  const isEmpty =
+    age.trim() === "" || heightCm.trim() === "" || weightKg.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cAge.valid || cAge.value === undefined) return { ok: false as const, error: cAge.error ?? "" };
@@ -43,8 +46,8 @@ export default function CalorieCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+      <ClayCard className="md:col-span-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
             Profile
           </h2>
@@ -66,10 +69,35 @@ export default function CalorieCalculator() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          <InputField label="Age" value={age} onChange={(e) => setAge(e.target.value)} inputMode="numeric" unitBadge="yr" error={!cAge.valid ? cAge.error : undefined} />
-          <InputField label="Height" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} inputMode="decimal" unitBadge="cm" error={!cH.valid ? cH.error : undefined} />
-          <InputField label="Weight" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} inputMode="decimal" unitBadge="kg" error={!cW.valid ? cW.error : undefined} />
+        <InputField
+          label="Age"
+          value={age}
+          onChange={(e) => setAge(e.target.value)}
+          placeholder="e.g. 28"
+          inputMode="numeric"
+          unitBadge="years"
+          error={getVisibleError(age, !cAge.valid ? cAge.error : undefined)}
+        />
+
+        <div className="grid grid-cols-2 gap-3">
+          <InputField
+            label="Height"
+            value={heightCm}
+            onChange={(e) => setHeightCm(e.target.value)}
+            placeholder="e.g. 175"
+            inputMode="decimal"
+            unitBadge="cm"
+            error={getVisibleError(heightCm, !cH.valid ? cH.error : undefined)}
+          />
+          <InputField
+            label="Weight"
+            value={weightKg}
+            onChange={(e) => setWeightKg(e.target.value)}
+            placeholder="e.g. 70"
+            inputMode="decimal"
+            unitBadge="kg"
+            error={getVisibleError(weightKg, !cW.valid ? cW.error : undefined)}
+          />
         </div>
 
         <UnitSelect
@@ -83,11 +111,17 @@ export default function CalorieCalculator() {
         />
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Daily Calorie Needs (TDEE)"
           hasError={!res}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter your age, height, and weight to estimate daily calories."
+              : !calculation.ok
+                ? calculation.error
+                : ""
+          }
           copyText={
             res
               ? `Maintenance: ${res.maintenanceCalories} kcal/day | BMR: ${res.bmr} kcal | Weight Loss: ${res.weightLoss} kcal | Lean Gain: ${res.mildWeightGain} kcal`
@@ -95,9 +129,9 @@ export default function CalorieCalculator() {
           }
           onReset={() => {
             setSex("male");
-            setAge("28");
-            setHeightCm("175");
-            setWeightKg("70");
+            setAge("");
+            setHeightCm("");
+            setWeightKg("");
             setActivity("1.55");
           }}
           badge={

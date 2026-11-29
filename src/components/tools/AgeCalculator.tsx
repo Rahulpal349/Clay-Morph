@@ -4,13 +4,11 @@ import { useMemo, useState } from "react";
 import { Calendar, Cake, Clock, Sparkles } from "lucide-react";
 import { calculateAge } from "@/lib/calculators/age";
 import { formatInteger, pluralize } from "@/lib/format";
-import { getTodayLocalIso } from "@/lib/validation";
+import { getTodayLocalIso, getVisibleError } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
-
-const DEFAULT_BIRTH_DATE = "1998-06-15";
 
 function formatPrettyDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
@@ -25,7 +23,7 @@ function formatPrettyDate(iso: string): string {
 
 export default function AgeCalculator() {
   const todayIso = useMemo(() => getTodayLocalIso(), []);
-  const [birthDate, setBirthDate] = useState(DEFAULT_BIRTH_DATE);
+  const [birthDate, setBirthDate] = useState("");
   const [targetDate, setTargetDate] = useState(todayIso);
 
   const calculation = useMemo(
@@ -34,7 +32,7 @@ export default function AgeCalculator() {
   );
 
   const handleReset = () => {
-    setBirthDate(DEFAULT_BIRTH_DATE);
+    setBirthDate("");
     setTargetDate(getTodayLocalIso());
   };
 
@@ -65,13 +63,7 @@ export default function AgeCalculator() {
             max={targetDate || undefined}
             onChange={(e) => setBirthDate(e.target.value)}
             leftIcon={<Cake className="h-4 w-4" aria-hidden="true" />}
-            error={
-              !calculation.ok && !birthDate
-                ? "Please choose a birth date."
-                : !calculation.ok
-                  ? calculation.error
-                  : undefined
-            }
+            error={getVisibleError(birthDate, !calculation.ok ? calculation.error : undefined)}
           />
 
           <div className="space-y-2">
@@ -127,9 +119,11 @@ export default function AgeCalculator() {
           title="Exact Chronological Age"
           hasError={!result}
           emptyMessage={
-            !calculation.ok
-              ? calculation.error
-              : "Pick a valid birth date to calculate age."
+            birthDate.trim() === ""
+              ? "Select your date of birth to calculate your exact age."
+              : !calculation.ok
+                ? calculation.error
+                : "Pick a valid birth date to calculate age."
           }
           copyText={copySummary}
           shareTitle="My Age Calculation on ClayTools"

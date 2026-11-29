@@ -7,12 +7,11 @@ import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-const DEFAULT_DATA = "12, 18, 24, 24, 30, 42";
-
 export default function AverageCalculator() {
-  const [rawInput, setRawInput] = useState(DEFAULT_DATA);
+  const [rawInput, setRawInput] = useState("");
   const calculation = useMemo(() => calculateAverageStats(rawInput), [rawInput]);
   const res = calculation.ok ? calculation.result : null;
+  const isEmpty = rawInput.trim() === "";
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
@@ -29,11 +28,11 @@ export default function AverageCalculator() {
           rows={6}
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
-          placeholder="10, 20, 30, 40"
+          placeholder="e.g. 12, 18, 24, 30, 42"
           className="clay-input mt-4 w-full resize-y p-3.5 font-mono text-sm font-bold text-[#1E1B3A] dark:text-white"
         />
 
-        {!calculation.ok && (
+        {!isEmpty && !calculation.ok && (
           <p role="alert" className="mt-2 text-xs font-bold text-[#E11D48] dark:text-[#FDA4AF]">
             {calculation.error}
           </p>
@@ -44,13 +43,17 @@ export default function AverageCalculator() {
         <ResultCard
           title="Mean & Statistical Summary"
           hasError={!res}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter two or more numbers to compute mean, median, mode, and standard deviation."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             res
               ? `Mean: ${formatNumber(res.mean)}, Median: ${formatNumber(res.median)}, Sum: ${formatNumber(res.sum)}, Count: ${res.count}`
               : ""
           }
-          onReset={() => setRawInput(DEFAULT_DATA)}
+          onReset={() => setRawInput("")}
           badge={
             res && (
               <span className="rounded-full bg-[#ECE8FF] px-3 py-1 text-xs font-extrabold text-[#6246EA] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
@@ -93,10 +96,7 @@ export default function AverageCalculator() {
                 { label: "Std Dev (Pop)", value: formatNumber(res.stdDevPopulation) },
                 { label: "Std Dev (Sample)", value: formatNumber(res.stdDevSample) },
               ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl bg-[#F8F6FF] p-3.5 dark:bg-[#1B1735]"
-                >
+                <div key={stat.label} className="rounded-2xl bg-[#F8F6FF] p-3.5 dark:bg-[#1B1735]">
                   <p className="text-[11px] font-extrabold text-[#746E94] dark:text-[#A9A2CC]">
                     {stat.label}
                   </p>

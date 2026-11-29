@@ -8,7 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function TextToSlugConverter() {
-  const [text, setText] = useState("10 Café Tips for Faster Next.js Apps (2026 Edition)!");
+  const [text, setText] = useState("");
   const [separator, setSeparator] = useState<"-" | "_">("-");
   const [lowercase, setLowercase] = useState(true);
 
@@ -27,6 +27,7 @@ export default function TextToSlugConverter() {
           label="Source Text"
           type="text"
           value={text}
+          placeholder="e.g. 10 Tips for Faster Apps"
           onChange={(e) => setText(e.target.value)}
           leftIcon={<Link2 className="h-4 w-4" aria-hidden="true" />}
         />
@@ -71,7 +72,7 @@ export default function TextToSlugConverter() {
           emptyMessage="Type a heading or phrase to generate a URL-safe slug."
           copyText={slug}
           onReset={() => {
-            setText("10 Café Tips for Faster Next.js Apps (2026 Edition)!");
+            setText("");
             setSeparator("-");
             setLowercase(true);
           }}

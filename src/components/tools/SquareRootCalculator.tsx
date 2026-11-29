@@ -4,14 +4,14 @@ import { useMemo, useState } from "react";
 import { Radical } from "lucide-react";
 import { calculateRoot } from "@/lib/calculators/math";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function SquareRootCalculator() {
-  const [rawVal, setRawVal] = useState("144");
+  const [rawVal, setRawVal] = useState("");
   const [degree, setDegree] = useState(2);
 
   const parsed = validateNumberInput(rawVal, { label: "Number" });
@@ -33,9 +33,10 @@ export default function SquareRootCalculator() {
           type="text"
           inputMode="decimal"
           value={rawVal}
+          placeholder="e.g. 144"
           onChange={(e) => setRawVal(e.target.value)}
           leftIcon={<Radical className="h-4 w-4" aria-hidden="true" />}
-          error={!parsed.valid ? parsed.error : undefined}
+          error={getVisibleError(rawVal, !parsed.valid ? parsed.error : undefined)}
         />
 
         <div>
@@ -69,10 +70,14 @@ export default function SquareRootCalculator() {
         <ResultCard
           title={degree === 2 ? "Square Root" : `${degree}-th Root`}
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            rawVal.trim() === ""
+              ? "Enter a number to compute its root."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={calculation.ok ? formatNumber(calculation.root) : ""}
           onReset={() => {
-            setRawVal("144");
+            setRawVal("");
             setDegree(2);
           }}
           badge={
@@ -92,8 +97,7 @@ export default function SquareRootCalculator() {
           subtitle={
             calculation.ok && (
               <span>
-                Square ({rawVal}²):{" "}
-                <strong>{formatNumber(calculation.square)}</strong>
+                Square ({rawVal}²): <strong>{formatNumber(calculation.square)}</strong>
               </span>
             )
           }

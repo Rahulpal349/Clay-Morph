@@ -14,7 +14,7 @@ import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function TimeZoneConverter() {
   const [dateIso, setDateIso] = useState(() => getTodayLocalIso());
-  const [time24, setTime24] = useState("10:00");
+  const [time24, setTime24] = useState("");
   const [fromTz, setFromTz] = useState("America/New_York");
   const [toTz, setToTz] = useState("Europe/London");
 
@@ -30,12 +30,12 @@ export default function TimeZoneConverter() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Meeting / Travel Time
         </h2>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InputField
             label="Date"
             type="date"
@@ -79,11 +79,15 @@ export default function TimeZoneConverter() {
         />
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Converted Local Time"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            time24.trim() === "" || dateIso.trim() === ""
+              ? "Pick a date and time to convert between time zones."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `${time24} (${fromTz}) = ${calculation.targetTime12} (${calculation.targetTime24}) on ${calculation.targetDateFormatted} (${calculation.targetTzAbbr})`
@@ -91,7 +95,7 @@ export default function TimeZoneConverter() {
           }
           onReset={() => {
             setDateIso(getTodayLocalIso());
-            setTime24("10:00");
+            setTime24("");
             setFromTz("America/New_York");
             setToTz("Europe/London");
           }}

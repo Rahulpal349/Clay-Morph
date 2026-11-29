@@ -8,7 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function NumberToWordsConverter() {
-  const [rawNum, setRawNum] = useState("12450.75");
+  const [rawNum, setRawNum] = useState("");
 
   const calculation = useMemo(() => numberToWords(rawNum), [rawNum]);
 
@@ -23,9 +23,10 @@ export default function NumberToWordsConverter() {
           type="text"
           inputMode="decimal"
           value={rawNum}
+          placeholder="e.g. 12450.75"
           onChange={(e) => setRawNum(e.target.value)}
           leftIcon={<SpellCheck className="h-4 w-4" aria-hidden="true" />}
-          error={!calculation.ok ? calculation.error : undefined}
+          error={rawNum.trim() !== "" && !calculation.ok ? calculation.error : undefined}
         />
         <div className="flex flex-wrap gap-1.5">
           {["42", "1999", "12450.75", "1000000"].map((sample) => (
@@ -45,9 +46,13 @@ export default function NumberToWordsConverter() {
         <ResultCard
           title="Spelled Out in Words"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            rawNum.trim() === ""
+              ? "Enter any integer or decimal number to spell it out in words."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={calculation.ok ? calculation.words : ""}
-          onReset={() => setRawNum("12450.75")}
+          onReset={() => setRawNum("")}
           primaryDisplay={
             calculation.ok ? (
               <span className="text-xl leading-snug sm:text-2xl">

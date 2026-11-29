@@ -12,11 +12,7 @@ const DICE_TYPES = [4, 6, 8, 10, 12, 20, 100];
 export default function DiceRoller() {
   const [count, setCount] = useState(2);
   const [sides, setSides] = useState(6);
-  const [result, setResult] = useState<ReturnType<typeof rollDice>>({
-    ok: true,
-    rolls: [4, 5],
-    total: 9,
-  });
+  const [result, setResult] = useState<ReturnType<typeof rollDice> | null>(null);
 
   const handleRoll = (nextCount = count, nextSides = sides) => {
     setResult(rollDice(nextCount, nextSides));
@@ -84,30 +80,34 @@ export default function DiceRoller() {
       <div className="md:col-span-7">
         <ResultCard
           title="Dice Roll Total"
-          hasError={!result.ok}
-          emptyMessage={!result.ok ? result.error : ""}
+          hasError={!result || !result.ok}
+          emptyMessage={
+            !result
+              ? "Choose your dice setup and click Roll."
+              : (!result.ok ? result.error : "")
+          }
           copyText={
-            result.ok
+            result && result.ok
               ? `Rolled ${count}d${sides}: [${result.rolls.join(", ")}] = ${result.total}`
               : ""
           }
           onReset={() => {
             setCount(2);
             setSides(6);
-            handleRoll(2, 6);
+            setResult(null);
           }}
           badge={
-            result.ok && (
+            result && result.ok && (
               <span className="rounded-full bg-[#F4E8FF] px-3 py-1 text-xs font-extrabold text-[#7E22CE] dark:bg-[#3A2252] dark:text-[#D8B4FE]">
                 {count}d{sides}
               </span>
             )
           }
           primaryDisplay={
-            result.ok ? <span className="tabular-nums">{result.total}</span> : "—"
+            result && result.ok ? <span className="tabular-nums">{result.total}</span> : "—"
           }
           subtitle={
-            result.ok && (
+            result && result.ok && (
               <span>
                 Average roll:{" "}
                 <strong>{(result.total / result.rolls.length).toFixed(2)}</strong>
@@ -115,7 +115,7 @@ export default function DiceRoller() {
             )
           }
         >
-          {result.ok && (
+          {result && result.ok && (
             <div className="flex flex-wrap gap-2.5">
               {result.rolls.map((val, idx) => (
                 <div

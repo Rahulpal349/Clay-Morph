@@ -10,16 +10,13 @@ import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function RandomNumberGenerator() {
-  const [minVal, setMinVal] = useState("1");
-  const [maxVal, setMaxVal] = useState("100");
+  const [minVal, setMinVal] = useState("");
+  const [maxVal, setMaxVal] = useState("");
   const [count, setCount] = useState("1");
   const [unique, setUnique] = useState(true);
   const [sort, setSort] = useState(false);
 
-  const [result, setResult] = useState<ReturnType<typeof generateRandomNumbers>>({
-    ok: true,
-    numbers: [42],
-  });
+  const [result, setResult] = useState<ReturnType<typeof generateRandomNumbers> | null>(null);
 
   const handleGenerate = () => {
     const cMin = validateNumberInput(minVal, { label: "Min", integerOnly: true });
@@ -49,14 +46,14 @@ export default function RandomNumberGenerator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Range &amp; Options
         </h2>
 
         <div className="grid grid-cols-2 gap-3">
-          <InputField label="Minimum" type="text" inputMode="numeric" value={minVal} onChange={(e) => setMinVal(e.target.value)} />
-          <InputField label="Maximum" type="text" inputMode="numeric" value={maxVal} onChange={(e) => setMaxVal(e.target.value)} />
+          <InputField label="Minimum" type="text" placeholder="e.g. 1" inputMode="numeric" value={minVal} onChange={(e) => setMinVal(e.target.value)} />
+          <InputField label="Maximum" type="text" placeholder="e.g. 100" inputMode="numeric" value={maxVal} onChange={(e) => setMaxVal(e.target.value)} />
         </div>
 
         <InputField label="How Many Numbers (1–200)" type="text" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} />
@@ -80,20 +77,24 @@ export default function RandomNumberGenerator() {
         </ClayButton>
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Random Result"
-          hasError={!result.ok}
-          emptyMessage={!result.ok ? result.error : ""}
-          copyText={result.ok ? result.numbers.join(", ") : ""}
+          hasError={!result || !result.ok}
+          emptyMessage={
+            !result
+              ? "Enter min and max bounds, then click Generate Numbers."
+              : (!result.ok ? result.error : "")
+          }
+          copyText={result && result.ok ? result.numbers.join(", ") : ""}
           onReset={() => {
-            setMinVal("1");
-            setMaxVal("100");
+            setMinVal("");
+            setMaxVal("");
             setCount("1");
-            setResult(generateRandomNumbers({ min: 1, max: 100, count: 1, unique: true }));
+            setResult(null);
           }}
           primaryDisplay={
-            result.ok ? (
+            result && result.ok ? (
               result.numbers.length === 1 ? (
                 <span className="tabular-nums">{result.numbers[0]}</span>
               ) : (
@@ -104,7 +105,7 @@ export default function RandomNumberGenerator() {
             )
           }
         >
-          {result.ok && result.numbers.length > 1 && (
+          {result && result.ok && result.numbers.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {result.numbers.map((num, idx) => (
                 <span

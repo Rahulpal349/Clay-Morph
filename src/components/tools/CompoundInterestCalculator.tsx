@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { calculateCompoundInterest } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -20,16 +20,17 @@ const COMPOUNDING_OPTIONS = [
 ];
 
 export default function CompoundInterestCalculator() {
-  const [principal, setPrincipal] = useState("10000");
-  const [monthlyAdd, setMonthlyAdd] = useState("200");
-  const [rate, setRate] = useState("8");
-  const [years, setYears] = useState("10");
+  const [principal, setPrincipal] = useState("");
+  const [monthlyAdd, setMonthlyAdd] = useState("");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
   const [freq, setFreq] = useState("12");
 
   const cP = validateNumberInput(principal, { label: "Initial Deposit", allowNegative: false });
   const cM = validateNumberInput(monthlyAdd || "0", { label: "Monthly Contribution", required: false, allowNegative: false });
   const cR = validateNumberInput(rate, { label: "Annual Rate (%)", allowNegative: false, max: 100 });
   const cY = validateNumberInput(years, { label: "Years", min: 0.5, max: 100 });
+  const isEmpty = principal.trim() === "" || rate.trim() === "" || years.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cP.valid || cP.value === undefined) return { ok: false as const, error: cP.error ?? "" };
@@ -41,7 +42,7 @@ export default function CompoundInterestCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Investment Growth
         </h2>
@@ -50,17 +51,19 @@ export default function CompoundInterestCalculator() {
           type="text"
           inputMode="decimal"
           value={principal}
+          placeholder="e.g. 10000"
           onChange={(e) => setPrincipal(e.target.value)}
           leftIcon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-          error={!cP.valid ? cP.error : undefined}
+          error={getVisibleError(principal, !cP.valid ? cP.error : undefined)}
         />
         <InputField
-          label="Monthly Contribution"
+          label="Monthly Contribution (optional)"
           type="text"
           inputMode="decimal"
           value={monthlyAdd}
+          placeholder="0"
           onChange={(e) => setMonthlyAdd(e.target.value)}
-          error={!cM.valid ? cM.error : undefined}
+          error={getVisibleError(monthlyAdd, !cM.valid ? cM.error : undefined)}
         />
         <div className="grid grid-cols-2 gap-3">
           <InputField
@@ -68,18 +71,20 @@ export default function CompoundInterestCalculator() {
             type="text"
             inputMode="decimal"
             value={rate}
+            placeholder="e.g. 8"
             onChange={(e) => setRate(e.target.value)}
             unitBadge="%"
-            error={!cR.valid ? cR.error : undefined}
+            error={getVisibleError(rate, !cR.valid ? cR.error : undefined)}
           />
           <InputField
             label="Duration (Years)"
             type="text"
             inputMode="decimal"
             value={years}
+            placeholder="e.g. 10"
             onChange={(e) => setYears(e.target.value)}
             unitBadge="yrs"
-            error={!cY.valid ? cY.error : undefined}
+            error={getVisibleError(years, !cY.valid ? cY.error : undefined)}
           />
         </div>
         <UnitSelect
@@ -90,21 +95,25 @@ export default function CompoundInterestCalculator() {
         />
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Future Balance"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter deposit, interest rate, and years to project compound growth."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Future Value: ${formatNumber(calculation.finalBalance, { maximumFractionDigits: 2 })} | Total Contributed: ${formatNumber(calculation.totalContributed, { maximumFractionDigits: 2 })} | Interest Earned: ${formatNumber(calculation.totalInterest, { maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setPrincipal("10000");
-            setMonthlyAdd("200");
-            setRate("8");
-            setYears("10");
+            setPrincipal("");
+            setMonthlyAdd("");
+            setRate("");
+            setYears("");
             setFreq("12");
           }}
           badge={

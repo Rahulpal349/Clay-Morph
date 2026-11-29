@@ -52,7 +52,7 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-6 sm:pt-8">
+    <div className="mx-auto max-w-[1240px] px-4 pt-5 pb-12 sm:px-6 sm:pt-8">
       {/* Header Ad Slot */}
       <div className="mb-5">
         <AdSlot position="header" />

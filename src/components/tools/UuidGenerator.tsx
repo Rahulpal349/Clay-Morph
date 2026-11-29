@@ -8,13 +8,11 @@ import { ClayCard } from "@/components/ui/ClayCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { InputField } from "@/components/ui/InputField";
 
-const INITIAL_UUIDS = ["550e8400-e29b-41d4-a716-446655440000"];
-
 export default function UuidGenerator() {
   const [count, setCount] = useState("5");
   const [uppercase, setUppercase] = useState(false);
   const [hyphens, setHyphens] = useState(true);
-  const [uuids, setUuids] = useState<string[]>(INITIAL_UUIDS);
+  const [uuids, setUuids] = useState<string[]>([]);
 
   const regenerate = (
     nextCount = Number(count) || 1,
@@ -38,11 +36,10 @@ export default function UuidGenerator() {
 
         <InputField
           label="Quantity (1–50)"
-          type="number"
-          min={1}
-          max={50}
+          type="text"
+          inputMode="numeric"
           value={count}
-          onChange={(e) => setCount(e.target.value)}
+          onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))}
           leftIcon={<Fingerprint className="h-4 w-4" aria-hidden="true" />}
         />
 
@@ -90,17 +87,23 @@ export default function UuidGenerator() {
         </div>
 
         <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-          {uuids.map((id, idx) => (
-            <div
-              key={`${id}-${idx}`}
-              className="flex items-center justify-between gap-2 rounded-2xl bg-[#F8F6FF] px-4 py-2.5 dark:bg-[#1B1735]"
-            >
-              <code className="truncate font-mono text-xs font-bold text-[#1E1B3A] sm:text-sm dark:text-white">
-                {id}
-              </code>
-              <CopyButton text={id} label="Copy" />
-            </div>
-          ))}
+          {uuids.length > 0 ? (
+            uuids.map((id, idx) => (
+              <div
+                key={`${id}-${idx}`}
+                className="flex items-center justify-between gap-2 rounded-2xl bg-[#F8F6FF] px-4 py-2.5 dark:bg-[#1B1735]"
+              >
+                <code className="truncate font-mono text-xs font-bold text-[#1E1B3A] sm:text-sm dark:text-white">
+                  {id}
+                </code>
+                <CopyButton text={id} label="Copy" />
+              </div>
+            ))
+          ) : (
+            <p className="rounded-2xl bg-[#F8F6FF] p-5 text-center text-sm font-bold text-[#6F6B8A] dark:bg-[#1B1735] dark:text-[#A9A2CC]">
+              Click <strong>Generate UUIDs</strong> to create random RFC 4122 v4 identifiers.
+            </p>
+          )}
         </div>
       </ClayCard>
     </div>

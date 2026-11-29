@@ -40,13 +40,17 @@ interface RowDraft {
   unit: string;
 }
 
+function emptyRows(defaultUnit: string): RowDraft[] {
+  return [
+    { id: "a", label: "Option A", price: "", quantity: "", unit: defaultUnit },
+    { id: "b", label: "Option B", price: "", quantity: "", unit: defaultUnit },
+    { id: "c", label: "Option C", price: "", quantity: "", unit: defaultUnit },
+  ];
+}
+
 export default function UnitPriceCalculator() {
   const [family, setFamily] = useState<Family>("weight");
-  const [rows, setRows] = useState<RowDraft[]>([
-    { id: "a", label: "Option A", price: "4.99", quantity: "500", unit: "g" },
-    { id: "b", label: "Option B", price: "8.49", quantity: "1", unit: "kg" },
-    { id: "c", label: "Option C", price: "3.20", quantity: "250", unit: "g" },
-  ]);
+  const [rows, setRows] = useState<RowDraft[]>(() => emptyRows("g"));
 
   const units = UNIT_FAMILY_OPTIONS[family];
   const displayMultiplier = family === "count" ? 1 : 100;
@@ -62,8 +66,18 @@ export default function UnitPriceCalculator() {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
+  const activeRows = rows.filter(
+    (r) => r.price.trim() !== "" && r.quantity.trim() !== ""
+  );
+
   const calculation = useMemo(() => {
-    const parsed = rows.map((r) => ({
+    if (activeRows.length < 2) {
+      return {
+        ok: false as const,
+        error: "Enter price and quantity for at least 2 options to compare.",
+      };
+    }
+    const parsed = activeRows.map((r) => ({
       id: r.id,
       label: r.label,
       price: Number(r.price),
@@ -71,7 +85,7 @@ export default function UnitPriceCalculator() {
       unitFactorToBase: units.find((u) => u.value === r.unit)?.factor ?? 1,
     }));
     return compareUnitPrices(parsed);
-  }, [rows, units]);
+  }, [activeRows, units]);
 
   const bestItem = calculation.ok
     ? calculation.ranked.find((r) => r.isBestValue)
@@ -91,9 +105,7 @@ export default function UnitPriceCalculator() {
                 type="button"
                 onClick={() => handleFamilyChange(fam)}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold capitalize ${
-                  family === fam
-                    ? "bg-[#7C5CFC] text-white"
-                    : "text-[#6D688A] dark:text-[#A8A2CA]"
+                  family === fam ? "bg-[#7C5CFC] text-white" : "text-[#6D688A] dark:text-[#A8A2CA]"
                 }`}
               >
                 {fam}
@@ -111,25 +123,27 @@ export default function UnitPriceCalculator() {
               <div className="col-span-12 text-xs font-extrabold text-[#6246EA] dark:text-[#C4B5FD]">
                 {row.label}
               </div>
-              <div className="col-span-4">
+              <div className="col-span-6 sm:col-span-4">
                 <InputField
                   label="Price"
                   type="text"
                   inputMode="decimal"
                   value={row.price}
+                  placeholder="0.00"
                   onChange={(e) => updateRow(row.id, { price: e.target.value })}
                 />
               </div>
-              <div className="col-span-4">
+              <div className="col-span-6 sm:col-span-4">
                 <InputField
                   label="Qty"
                   type="text"
                   inputMode="decimal"
                   value={row.quantity}
+                  placeholder="0"
                   onChange={(e) => updateRow(row.id, { quantity: e.target.value })}
                 />
               </div>
-              <div className="col-span-4">
+              <div className="col-span-12 sm:col-span-4">
                 <UnitSelect
                   label="Unit"
                   value={row.unit}
@@ -154,11 +168,7 @@ export default function UnitPriceCalculator() {
           }
           onReset={() => {
             setFamily("weight");
-            setRows([
-              { id: "a", label: "Option A", price: "4.99", quantity: "500", unit: "g" },
-              { id: "b", label: "Option B", price: "8.49", quantity: "1", unit: "kg" },
-              { id: "c", label: "Option C", price: "3.20", quantity: "250", unit: "g" },
-            ]);
+            setRows(emptyRows("g"));
           }}
           badge={
             bestItem && (
@@ -168,9 +178,7 @@ export default function UnitPriceCalculator() {
               </span>
             )
           }
-          primaryDisplay={
-            bestItem ? <span>{bestItem.label}</span> : "—"
-          }
+          primaryDisplay={bestItem ? <span>{bestItem.label}</span> : "—"}
           subtitle={
             bestItem && (
               <span>

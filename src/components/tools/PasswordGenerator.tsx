@@ -15,12 +15,7 @@ export default function PasswordGenerator() {
   const [symbols, setSymbols] = useState(true);
   const [excludeAmbiguous, setExcludeAmbiguous] = useState(false);
 
-  const [result, setResult] = useState<ReturnType<typeof generatePassword>>({
-    ok: true,
-    password: "Clay#72kP!m9Qz4R",
-    entropyBits: 105,
-    strengthLabel: "Very Strong",
-  });
+  const [result, setResult] = useState<ReturnType<typeof generatePassword> | null>(null);
 
   const regenerate = (
     overrides?: Partial<{
@@ -143,9 +138,13 @@ export default function PasswordGenerator() {
       <div className="md:col-span-7">
         <ResultCard
           title="Generated Password"
-          hasError={!result.ok}
-          emptyMessage={!result.ok ? result.error : ""}
-          copyText={result.ok ? result.password : ""}
+          hasError={!result || !result.ok}
+          emptyMessage={
+            !result
+              ? "Click Generate Password to create a cryptographically random password."
+              : (!result.ok ? result.error : "")
+          }
+          copyText={result && result.ok ? result.password : ""}
           onReset={() => {
             setLength(16);
             setUppercase(true);
@@ -153,17 +152,10 @@ export default function PasswordGenerator() {
             setNumbers(true);
             setSymbols(true);
             setExcludeAmbiguous(false);
-            regenerate({
-              length: 16,
-              uppercase: true,
-              lowercase: true,
-              numbers: true,
-              symbols: true,
-              excludeAmbiguous: false,
-            });
+            setResult(null);
           }}
           badge={
-            result.ok && (
+            result && result.ok && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold ${
                   result.strengthLabel === "Very Strong" || result.strengthLabel === "Strong"
@@ -177,7 +169,7 @@ export default function PasswordGenerator() {
             )
           }
           primaryDisplay={
-            result.ok ? (
+            result && result.ok ? (
               <span suppressHydrationWarning className="font-mono text-xl break-all sm:text-2xl">
                 {result.password}
               </span>
@@ -186,7 +178,7 @@ export default function PasswordGenerator() {
             )
           }
           subtitle={
-            result.ok && (
+            result && result.ok && (
               <span>
                 Generated locally using Web Crypto (`crypto.getRandomValues`).
               </span>

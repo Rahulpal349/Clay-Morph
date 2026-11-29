@@ -31,7 +31,7 @@ const NUM_PAD = [
 ];
 
 export default function ScientificCalculator() {
-  const [expression, setExpression] = useState("sin(30) + sqrt(144)");
+  const [expression, setExpression] = useState("");
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
   const [lastAns, setLastAns] = useState("0");
 
@@ -109,9 +109,11 @@ export default function ScientificCalculator() {
             aria-live="polite"
             className="truncate text-right text-3xl font-black text-[#1E1B3A] tabular-nums sm:text-4xl dark:text-white"
           >
-            {liveEval.ok
-              ? formatNumber(liveEval.value, { maximumFractionDigits: 12 })
-              : "—"}
+            {expression.trim() === ""
+              ? "0"
+              : liveEval.ok
+                ? formatNumber(liveEval.value, { maximumFractionDigits: 12 })
+                : "—"}
           </p>
         </div>
         {!liveEval.ok && expression.trim() && (

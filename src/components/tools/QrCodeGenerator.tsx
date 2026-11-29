@@ -9,7 +9,7 @@ import { InputField } from "@/components/ui/InputField";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function QrCodeGenerator() {
-  const [content, setContent] = useState("https://claytools.app");
+  const [content, setContent] = useState("");
   const [fgColor, setFgColor] = useState("#1E1B3A");
   const [bgColor, setBgColor] = useState("#FFFFFF");
   const [ecLevel, setEcLevel] = useState<"L" | "M" | "Q" | "H">("M");
@@ -93,7 +93,7 @@ export default function QrCodeGenerator() {
           onChange={(e) => setContent(e.target.value)}
           leftIcon={<QrCode className="h-4 w-4" aria-hidden="true" />}
           placeholder="https://example.com"
-          error={error ?? undefined}
+          error={content.trim() !== "" ? (error ?? undefined) : undefined}
         />
 
         <div className="grid grid-cols-2 gap-3">

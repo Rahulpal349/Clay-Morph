@@ -8,35 +8,30 @@ import {
   calculateBmiMetric,
 } from "@/lib/calculators/bmi";
 import { formatNumber } from "@/lib/format";
+import { getVisibleError } from "@/lib/validation";
 import { useClay } from "@/components/providers/ClayProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-const DEFAULT_METRIC = { heightCm: "175", weightKg: "70" };
-const DEFAULT_IMPERIAL = { feet: "5", inches: "9", weightLbs: "154" };
-
 export default function BmiCalculator() {
   const { unitSystem, setUnitSystem, hydrated } = useClay();
   const mode: BmiUnitMode = hydrated ? unitSystem : "metric";
 
-  const [heightCm, setHeightCm] = useState(DEFAULT_METRIC.heightCm);
-  const [weightKg, setWeightKg] = useState(DEFAULT_METRIC.weightKg);
+  const [heightCm, setHeightCm] = useState("");
+  const [weightKg, setWeightKg] = useState("");
 
-  const [feet, setFeet] = useState(DEFAULT_IMPERIAL.feet);
-  const [inches, setInches] = useState(DEFAULT_IMPERIAL.inches);
-  const [weightLbs, setWeightLbs] = useState(DEFAULT_IMPERIAL.weightLbs);
+  const [feet, setFeet] = useState("");
+  const [inches, setInches] = useState("");
+  const [weightLbs, setWeightLbs] = useState("");
 
   const handleReset = () => {
-    if (mode === "metric") {
-      setHeightCm(DEFAULT_METRIC.heightCm);
-      setWeightKg(DEFAULT_METRIC.weightKg);
-    } else {
-      setFeet(DEFAULT_IMPERIAL.feet);
-      setInches(DEFAULT_IMPERIAL.inches);
-      setWeightLbs(DEFAULT_IMPERIAL.weightLbs);
-    }
+    setHeightCm("");
+    setWeightKg("");
+    setFeet("");
+    setInches("");
+    setWeightLbs("");
   };
 
   const calculation = useMemo(() => {
@@ -47,6 +42,10 @@ export default function BmiCalculator() {
   }, [mode, heightCm, weightKg, feet, inches, weightLbs]);
 
   const result = calculation.ok ? calculation.result : null;
+  const isEmpty =
+    mode === "metric"
+      ? heightCm.trim() === "" || weightKg.trim() === ""
+      : feet.trim() === "" || weightLbs.trim() === "";
 
   const copySummary = result
     ? `BMI: ${result.bmi.toFixed(1)} (${result.category.label}) • Healthy weight range: ${
@@ -58,14 +57,12 @@ export default function BmiCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      {/* Input Card */}
-      <ClayCard className="md:col-span-5">
+      <ClayCard className="md:col-span-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
             Body Metrics
           </h2>
 
-          {/* Metric / Imperial pill switcher */}
           <div
             role="group"
             aria-label="Unit system"
@@ -96,14 +93,15 @@ export default function BmiCalculator() {
               inputMode="decimal"
               value={heightCm}
               onChange={(e) => setHeightCm(e.target.value)}
-              placeholder="175"
+              placeholder="e.g. 175"
               unitBadge="cm"
               leftIcon={<Ruler className="h-4 w-4" aria-hidden="true" />}
-              error={
+              error={getVisibleError(
+                heightCm,
                 !calculation.ok && calculation.field === "height"
                   ? calculation.error
                   : undefined
-              }
+              )}
             />
 
             <InputField
@@ -112,14 +110,15 @@ export default function BmiCalculator() {
               inputMode="decimal"
               value={weightKg}
               onChange={(e) => setWeightKg(e.target.value)}
-              placeholder="70"
+              placeholder="e.g. 70"
               unitBadge="kg"
               leftIcon={<Scale className="h-4 w-4" aria-hidden="true" />}
-              error={
+              error={getVisibleError(
+                weightKg,
                 !calculation.ok && calculation.field === "weight"
                   ? calculation.error
                   : undefined
-              }
+              )}
             />
           </div>
         ) : (
@@ -131,13 +130,14 @@ export default function BmiCalculator() {
                 inputMode="numeric"
                 value={feet}
                 onChange={(e) => setFeet(e.target.value)}
-                placeholder="5"
+                placeholder="e.g. 5"
                 unitBadge="ft"
-                error={
+                error={getVisibleError(
+                  feet,
                   !calculation.ok && calculation.field === "feet"
                     ? calculation.error
                     : undefined
-                }
+                )}
               />
               <InputField
                 label="Inches"
@@ -145,13 +145,14 @@ export default function BmiCalculator() {
                 inputMode="decimal"
                 value={inches}
                 onChange={(e) => setInches(e.target.value)}
-                placeholder="9"
+                placeholder="e.g. 9"
                 unitBadge="in"
-                error={
+                error={getVisibleError(
+                  inches,
                   !calculation.ok && calculation.field === "inches"
                     ? calculation.error
                     : undefined
-                }
+                )}
               />
             </div>
 
@@ -161,14 +162,15 @@ export default function BmiCalculator() {
               inputMode="decimal"
               value={weightLbs}
               onChange={(e) => setWeightLbs(e.target.value)}
-              placeholder="154"
+              placeholder="e.g. 154"
               unitBadge="lbs"
               leftIcon={<Scale className="h-4 w-4" aria-hidden="true" />}
-              error={
+              error={getVisibleError(
+                weightLbs,
                 !calculation.ok && calculation.field === "weight"
                   ? calculation.error
                   : undefined
-              }
+              )}
             />
           </div>
         )}
@@ -179,15 +181,16 @@ export default function BmiCalculator() {
         </p>
       </ClayCard>
 
-      {/* Result Card */}
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Your Body Mass Index"
           hasError={!result}
           emptyMessage={
-            !calculation.ok
-              ? calculation.error
-              : "Enter your height and weight to view your BMI."
+            isEmpty
+              ? "Enter your height and weight to view your live BMI."
+              : !calculation.ok
+                ? calculation.error
+                : "Enter your height and weight to view your BMI."
           }
           copyText={copySummary}
           shareTitle="BMI Calculation on ClayTools"
@@ -221,7 +224,6 @@ export default function BmiCalculator() {
         >
           {result && (
             <div className="space-y-4">
-              {/* Visual Pastel WHO Scale Gauge */}
               <div className="rounded-2xl bg-[#F8F6FF] p-4 dark:bg-[#1B1735]">
                 <div className="mb-2 flex items-center justify-between text-[11px] font-extrabold text-[#746E94] dark:text-[#A9A2CC]">
                   <span>12</span>
@@ -233,26 +235,13 @@ export default function BmiCalculator() {
 
                 <div className="relative h-4 w-full overflow-hidden rounded-full bg-white/80 shadow-inner dark:bg-[#2A244D]">
                   <div className="flex h-full w-full">
-                    <div
-                      className="h-full bg-[#7DD3FC]"
-                      style={{ width: "23.2%" }}
-                    />
-                    <div
-                      className="h-full bg-[#4ADE80]"
-                      style={{ width: "23.2%" }}
-                    />
-                    <div
-                      className="h-full bg-[#FBBF24]"
-                      style={{ width: "17.9%" }}
-                    />
-                    <div
-                      className="h-full bg-[#FB7185]"
-                      style={{ width: "35.7%" }}
-                    />
+                    <div className="h-full bg-[#7DD3FC]" style={{ width: "23.2%" }} />
+                    <div className="h-full bg-[#4ADE80]" style={{ width: "23.2%" }} />
+                    <div className="h-full bg-[#FBBF24]" style={{ width: "17.9%" }} />
+                    <div className="h-full bg-[#FB7185]" style={{ width: "35.7%" }} />
                   </div>
                 </div>
 
-                {/* Sliding pointer */}
                 <div className="relative mt-1 h-4">
                   <div
                     className="absolute top-0 -translate-x-1/2 transition-all duration-300"
@@ -270,7 +259,6 @@ export default function BmiCalculator() {
                 </div>
               </div>
 
-              {/* Supporting Health Range Tiles */}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-[#E8FAEF] p-4 dark:bg-[#193528]">
                   <p className="text-xs font-extrabold text-[#15803D] dark:text-[#86EFAC]">

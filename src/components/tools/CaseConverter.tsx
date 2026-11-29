@@ -17,7 +17,7 @@ const CASE_MODES: Array<{ id: TextCaseMode; label: string }> = [
 ];
 
 export default function CaseConverter() {
-  const [text, setText] = useState("hello clay tools! ready to transform your text.");
+  const [text, setText] = useState("");
   const [mode, setMode] = useState<TextCaseMode>("title");
 
   const output = useMemo(() => convertTextCase(text, mode), [text, mode]);
@@ -51,6 +51,7 @@ export default function CaseConverter() {
               id="case-input"
               rows={7}
               value={text}
+              placeholder="Paste or type text here to convert its case..."
               onChange={(e) => setText(e.target.value)}
               className="clay-input w-full resize-y p-3.5 text-sm font-semibold text-[#1E1B3A] dark:text-white"
             />

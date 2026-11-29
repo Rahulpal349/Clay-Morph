@@ -14,7 +14,7 @@ const LIMITS = [
 ];
 
 export default function CharacterCounter() {
-  const [text, setText] = useState("Soft, fast everyday tools right inside your browser!");
+  const [text, setText] = useState("");
   const stats = useMemo(() => analyzeText(text), [text]);
 
   return (

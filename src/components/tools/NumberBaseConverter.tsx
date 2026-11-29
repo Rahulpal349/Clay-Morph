@@ -16,7 +16,7 @@ const BASES: Array<{ id: BaseRadix; label: string; sample: string }> = [
 
 export default function NumberBaseConverter() {
   const [fromBase, setFromBase] = useState<BaseRadix>(10);
-  const [rawVal, setRawVal] = useState("255");
+  const [rawVal, setRawVal] = useState("");
 
   const calculation = useMemo(
     () => convertNumberBase(rawVal, fromBase),
@@ -54,10 +54,11 @@ export default function NumberBaseConverter() {
           label={`Value in Base ${fromBase}`}
           type="text"
           value={rawVal}
+          placeholder={`e.g. ${BASES.find((b) => b.id === fromBase)?.sample ?? "255"}`}
           onChange={(e) => setRawVal(e.target.value)}
           leftIcon={<Binary className="h-4 w-4" aria-hidden="true" />}
           className="font-mono"
-          error={!calculation.ok ? calculation.error : undefined}
+          error={rawVal.trim() !== "" && !calculation.ok ? calculation.error : undefined}
         />
       </ClayCard>
 
@@ -65,7 +66,11 @@ export default function NumberBaseConverter() {
         <ResultCard
           title="All Number Bases"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            rawVal.trim() === ""
+              ? "Enter an integer to convert across Decimal, Binary, Hex, and Octal."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `DEC: ${calculation.decimal} | BIN: ${calculation.binary} | OCT: ${calculation.octal} | HEX: ${calculation.hexadecimal}`
@@ -73,7 +78,7 @@ export default function NumberBaseConverter() {
           }
           onReset={() => {
             setFromBase(10);
-            setRawVal("255");
+            setRawVal("");
           }}
           badge={
             calculation.ok && (

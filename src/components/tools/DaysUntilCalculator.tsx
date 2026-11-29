@@ -8,14 +8,9 @@ import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-function getNextNewYearIso(): string {
-  const year = new Date().getFullYear();
-  return `${year + 1}-01-01`;
-}
-
 export default function DaysUntilCalculator() {
-  const [eventName, setEventName] = useState("New Year's Day");
-  const [targetDate, setTargetDate] = useState(() => getNextNewYearIso());
+  const [eventName, setEventName] = useState("");
+  const [targetDate, setTargetDate] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -51,7 +46,7 @@ export default function DaysUntilCalculator() {
           type="date"
           value={targetDate}
           onChange={(e) => setTargetDate(e.target.value)}
-          error={!calculation.ok ? calculation.error : undefined}
+          error={targetDate.trim() !== "" && !calculation.ok ? calculation.error : undefined}
         />
 
         <div className="flex flex-wrap gap-1.5">
@@ -78,15 +73,19 @@ export default function DaysUntilCalculator() {
         <ResultCard
           title={eventName.trim() ? `Countdown to ${eventName.trim()}` : "Countdown"}
           hasError={!res}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            targetDate.trim() === ""
+              ? "Pick a target date to start the live countdown."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             res
               ? `${res.totalCalendarDays} days ${res.status === "past" ? "since" : "until"} ${eventName || targetDate} (${targetDate})`
               : ""
           }
           onReset={() => {
-            setEventName("New Year's Day");
-            setTargetDate(getNextNewYearIso());
+            setEventName("");
+            setTargetDate("");
           }}
           badge={
             res && (

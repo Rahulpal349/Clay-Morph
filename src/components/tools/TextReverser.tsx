@@ -13,7 +13,7 @@ const MODES: Array<{ id: ReverseTextMode; label: string }> = [
 ];
 
 export default function TextReverser() {
-  const [text, setText] = useState("ClayTools makes everyday math effortless");
+  const [text, setText] = useState("");
   const [mode, setMode] = useState<ReverseTextMode>("characters");
 
   const output = useMemo(() => reverseText(text, mode), [text, mode]);
@@ -46,6 +46,7 @@ export default function TextReverser() {
             id="rev-in"
             rows={6}
             value={text}
+            placeholder="Enter text to reverse..."
             onChange={(e) => setText(e.target.value)}
             className="clay-input w-full resize-y p-3.5 text-sm font-semibold text-[#1E1B3A] dark:text-white"
           />

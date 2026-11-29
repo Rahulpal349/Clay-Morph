@@ -3,57 +3,33 @@
 import { useMemo, useState } from "react";
 import { Percent } from "lucide-react";
 import { PercentageMode, calculatePercentage } from "@/lib/calculators/math";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-const MODES: Array<{ id: PercentageMode; label: string; aLabel: string; bLabel: string }> = [
-  {
-    id: "percent-of",
-    label: "X% of Y",
-    aLabel: "Percentage (%)",
-    bLabel: "Of Value",
-  },
-  {
-    id: "is-what-percent",
-    label: "X is what % of Y?",
-    aLabel: "Part Value (X)",
-    bLabel: "Whole Value (Y)",
-  },
-  {
-    id: "percent-change-by",
-    label: "Adjust by ±%",
-    aLabel: "Base Value",
-    bLabel: "Change (%)",
-  },
+const MODES: Array<{ id: PercentageMode; label: string; aLabel: string; bLabel: string; aPh: string; bPh: string }> = [
+  { id: "percent-of", label: "X% of Y", aLabel: "Percentage (%)", bLabel: "Of Value", aPh: "e.g. 20", bPh: "e.g. 250" },
+  { id: "is-what-percent", label: "X is what % of Y?", aLabel: "Part Value (X)", bLabel: "Whole Value (Y)", aPh: "e.g. 50", bPh: "e.g. 200" },
+  { id: "percent-change-by", label: "Adjust by ±%", aLabel: "Base Value", bLabel: "Change (%)", aPh: "e.g. 100", bPh: "e.g. 15" },
 ];
 
 export default function PercentageCalculator() {
   const [mode, setMode] = useState<PercentageMode>("percent-of");
-  const [rawA, setRawA] = useState("20");
-  const [rawB, setRawB] = useState("250");
+  const [rawA, setRawA] = useState("");
+  const [rawB, setRawB] = useState("");
 
   const activeMeta = MODES.find((m) => m.id === mode) ?? MODES[0];
   const checkA = validateNumberInput(rawA, { label: activeMeta.aLabel });
   const checkB = validateNumberInput(rawB, { label: activeMeta.bLabel });
+  const isEmpty = rawA.trim() === "" || rawB.trim() === "";
 
   const calculation = useMemo(() => {
-    if (!checkA.valid || checkA.value === undefined) {
-      return { ok: false as const, error: checkA.error ?? "Invalid input" };
-    }
-    if (!checkB.valid || checkB.value === undefined) {
-      return { ok: false as const, error: checkB.error ?? "Invalid input" };
-    }
+    if (!checkA.valid || checkA.value === undefined) return { ok: false as const, error: checkA.error ?? "" };
+    if (!checkB.valid || checkB.value === undefined) return { ok: false as const, error: checkB.error ?? "" };
     return calculatePercentage(mode, checkA.value, checkB.value);
   }, [mode, checkA, checkB]);
-
-  const handleReset = () => {
-    setMode("percent-of");
-    setRawA("20");
-    setRawB("250");
-  };
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
@@ -85,17 +61,19 @@ export default function PercentageCalculator() {
             type="text"
             inputMode="decimal"
             value={rawA}
+            placeholder={activeMeta.aPh}
             onChange={(e) => setRawA(e.target.value)}
             leftIcon={<Percent className="h-4 w-4" aria-hidden="true" />}
-            error={!checkA.valid ? checkA.error : undefined}
+            error={getVisibleError(rawA, !checkA.valid ? checkA.error : undefined)}
           />
           <InputField
             label={activeMeta.bLabel}
             type="text"
             inputMode="decimal"
             value={rawB}
+            placeholder={activeMeta.bPh}
             onChange={(e) => setRawB(e.target.value)}
-            error={!checkB.valid ? checkB.error : undefined}
+            error={getVisibleError(rawB, !checkB.valid ? checkB.error : undefined)}
           />
         </div>
       </ClayCard>
@@ -104,9 +82,13 @@ export default function PercentageCalculator() {
         <ResultCard
           title="Percentage Result"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={isEmpty ? "Enter both numbers to calculate." : (!calculation.ok ? calculation.error : "")}
           copyText={calculation.ok ? calculation.explanation : ""}
-          onReset={handleReset}
+          onReset={() => {
+            setMode("percent-of");
+            setRawA("");
+            setRawB("");
+          }}
           primaryDisplay={
             calculation.ok ? (
               <div className="flex items-baseline gap-2">

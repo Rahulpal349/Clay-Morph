@@ -4,20 +4,21 @@ import { useMemo, useState } from "react";
 import { PiggyBank } from "lucide-react";
 import { calculateSimpleInterest } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function SimpleInterestCalculator() {
-  const [principal, setPrincipal] = useState("10000");
-  const [rate, setRate] = useState("6");
-  const [years, setYears] = useState("3");
+  const [principal, setPrincipal] = useState("");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
 
   const cP = validateNumberInput(principal, { label: "Principal", allowNegative: false });
   const cR = validateNumberInput(rate, { label: "Annual Rate (%)", allowNegative: false, max: 200 });
   const cT = validateNumberInput(years, { label: "Time (Years)", allowNegative: false, max: 100 });
+  const isEmpty = principal.trim() === "" || rate.trim() === "" || years.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cP.valid || cP.value === undefined) return { ok: false as const, error: cP.error ?? "" };
@@ -37,27 +38,30 @@ export default function SimpleInterestCalculator() {
           type="text"
           inputMode="decimal"
           value={principal}
+          placeholder="e.g. 10000"
           onChange={(e) => setPrincipal(e.target.value)}
           leftIcon={<PiggyBank className="h-4 w-4" aria-hidden="true" />}
-          error={!cP.valid ? cP.error : undefined}
+          error={getVisibleError(principal, !cP.valid ? cP.error : undefined)}
         />
         <InputField
           label="Annual Rate (R)"
           type="text"
           inputMode="decimal"
           value={rate}
+          placeholder="e.g. 6"
           onChange={(e) => setRate(e.target.value)}
           unitBadge="% / yr"
-          error={!cR.valid ? cR.error : undefined}
+          error={getVisibleError(rate, !cR.valid ? cR.error : undefined)}
         />
         <InputField
           label="Time Period (T)"
           type="text"
           inputMode="decimal"
           value={years}
+          placeholder="e.g. 3"
           onChange={(e) => setYears(e.target.value)}
           unitBadge="years"
-          error={!cT.valid ? cT.error : undefined}
+          error={getVisibleError(years, !cT.valid ? cT.error : undefined)}
         />
       </ClayCard>
 
@@ -65,16 +69,20 @@ export default function SimpleInterestCalculator() {
         <ResultCard
           title="Total Value"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter principal, annual rate, and years to calculate simple interest."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Total: ${formatNumber(calculation.totalAmount, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | Interest: ${formatNumber(calculation.interest, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setPrincipal("10000");
-            setRate("6");
-            setYears("3");
+            setPrincipal("");
+            setRate("");
+            setYears("");
           }}
           badge={
             calculation.ok && (

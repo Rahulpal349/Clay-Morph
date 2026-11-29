@@ -79,6 +79,14 @@ export function validateNumberInput(
 }
 
 /**
+ * Suppresses inline error banners while an input is still empty on initial load,
+ * showing red validation messages only when the user enters invalid content.
+ */
+export function getVisibleError(raw: string, error?: string): string | undefined {
+  return raw.trim() === "" ? undefined : error;
+}
+
+/**
  * Parses an ISO date string (`YYYY-MM-DD`) into a UTC midnight Date without timezone shift bugs.
  */
 export function parseIsoDateStrict(isoDate: string): Date | null {

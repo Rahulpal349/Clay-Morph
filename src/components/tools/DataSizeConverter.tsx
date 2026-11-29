@@ -9,7 +9,7 @@ import {
   convertToAllUnits,
 } from "@/lib/units";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -17,7 +17,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function DataSizeConverter() {
-  const [rawValue, setRawValue] = useState("1024");
+  const [rawValue, setRawValue] = useState("");
   const [standard, setStandard] = useState<"decimal" | "binary">("binary");
   const [fromUnit, setFromUnit] = useState("mb");
   const [toUnit, setToUnit] = useState("gb");
@@ -79,10 +79,11 @@ export default function DataSizeConverter() {
           type="text"
           inputMode="decimal"
           value={rawValue}
+          placeholder="e.g. 1024"
           onChange={(e) => setRawValue(e.target.value)}
           leftIcon={<HardDrive className="h-4 w-4" aria-hidden="true" />}
           unitBadge={fromObj.symbol}
-          error={!parsed.valid ? parsed.error : undefined}
+          error={getVisibleError(rawValue, !parsed.valid ? parsed.error : undefined)}
         />
 
         <UnitSelect
@@ -126,14 +127,18 @@ export default function DataSizeConverter() {
         <ResultCard
           title="Converted Data Size"
           hasError={hasError}
-          emptyMessage={parsed.error ?? ""}
+          emptyMessage={
+            rawValue.trim() === ""
+              ? "Enter a storage or file size value to convert."
+              : (parsed.error ?? "")
+          }
           copyText={
             !hasError
               ? `${formatNumber(parsed.value!)} ${fromObj.symbol} = ${formatNumber(converted)} ${toObj.symbol}`
               : ""
           }
           onReset={() => {
-            setRawValue("1024");
+            setRawValue("");
             setStandard("binary");
             setFromUnit("mb");
             setToUnit("gb");

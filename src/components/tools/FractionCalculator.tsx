@@ -16,11 +16,13 @@ const OPS: Array<{ id: FractionOp; symbol: string }> = [
 ];
 
 export default function FractionCalculator() {
-  const [n1, setN1] = useState("3");
-  const [d1, setD1] = useState("4");
-  const [n2, setN2] = useState("2");
-  const [d2, setD2] = useState("5");
+  const [n1, setN1] = useState("");
+  const [d1, setD1] = useState("");
+  const [n2, setN2] = useState("");
+  const [d2, setD2] = useState("");
   const [op, setOp] = useState<FractionOp>("add");
+
+  const isEmpty = [n1, d1, n2, d2].some((v) => v.trim() === "");
 
   const calculation = useMemo(() => {
     const checks = [
@@ -45,14 +47,14 @@ export default function FractionCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5">
+      <ClayCard className="md:col-span-6">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Fractions
         </h2>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <InputField label="Numerator 1" value={n1} onChange={(e) => setN1(e.target.value)} inputMode="numeric" />
-          <InputField label="Denominator 1" value={d1} onChange={(e) => setD1(e.target.value)} inputMode="numeric" />
+          <InputField label="Numerator 1" value={n1} placeholder="e.g. 3" onChange={(e) => setN1(e.target.value)} inputMode="numeric" />
+          <InputField label="Denominator 1" value={d1} placeholder="e.g. 4" onChange={(e) => setD1(e.target.value)} inputMode="numeric" />
         </div>
 
         <div className="my-4 flex justify-center gap-2">
@@ -73,22 +75,26 @@ export default function FractionCalculator() {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <InputField label="Numerator 2" value={n2} onChange={(e) => setN2(e.target.value)} inputMode="numeric" />
-          <InputField label="Denominator 2" value={d2} onChange={(e) => setD2(e.target.value)} inputMode="numeric" />
+          <InputField label="Numerator 2" value={n2} placeholder="e.g. 2" onChange={(e) => setN2(e.target.value)} inputMode="numeric" />
+          <InputField label="Denominator 2" value={d2} placeholder="e.g. 5" onChange={(e) => setD2(e.target.value)} inputMode="numeric" />
         </div>
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Simplified Fraction"
           hasError={!res}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter both fractions above to compute the simplified result."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={res ? `${res.numerator}/${res.denominator} (${formatNumber(res.decimal)})` : ""}
           onReset={() => {
-            setN1("3");
-            setD1("4");
-            setN2("2");
-            setD2("5");
+            setN1("");
+            setD1("");
+            setN2("");
+            setD2("");
             setOp("add");
           }}
           badge={
@@ -101,9 +107,7 @@ export default function FractionCalculator() {
           primaryDisplay={
             res ? (
               <span>
-                {res.isWhole
-                  ? res.numerator
-                  : `${res.numerator} / ${res.denominator}`}
+                {res.isWhole ? res.numerator : `${res.numerator} / ${res.denominator}`}
               </span>
             ) : (
               "—"

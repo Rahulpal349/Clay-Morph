@@ -6,6 +6,7 @@ import { calculateLengthConversion } from "@/lib/calculators/length";
 import { formatNumber } from "@/lib/format";
 import { getToolPreference, setToolPreference } from "@/lib/storage";
 import { LENGTH_UNITS } from "@/lib/units";
+import { getVisibleError } from "@/lib/validation";
 import { useClay } from "@/components/providers/ClayProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
@@ -14,7 +15,6 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 const TOOL_PREF_KEY = "length-converter";
-const DEFAULT_VALUE = "100";
 const DEFAULT_FROM = "cm";
 const DEFAULT_TO = "in";
 
@@ -32,7 +32,7 @@ const PRESET_PAIRS = [
 
 export default function LengthConverter() {
   const { hydrated } = useClay();
-  const [rawValue, setRawValue] = useState(DEFAULT_VALUE);
+  const [rawValue, setRawValue] = useState("");
   const [unitOverride, setUnitOverride] = useState<LengthPrefs | null>(null);
   const [swapping, setSwapping] = useState(false);
 
@@ -64,7 +64,7 @@ export default function LengthConverter() {
   };
 
   const handleReset = () => {
-    setRawValue(DEFAULT_VALUE);
+    setRawValue("");
     updateUnits(DEFAULT_FROM, DEFAULT_TO);
   };
 
@@ -112,7 +112,7 @@ export default function LengthConverter() {
             placeholder="e.g. 100"
             leftIcon={<Ruler className="h-4 w-4" aria-hidden="true" />}
             unitBadge={fromUnit}
-            error={!calculation.ok ? calculation.error : undefined}
+            error={getVisibleError(rawValue, !calculation.ok ? calculation.error : undefined)}
           />
 
           {/* Quick sample amounts */}
@@ -199,9 +199,11 @@ export default function LengthConverter() {
           title="Converted Length"
           hasError={!result}
           emptyMessage={
-            !calculation.ok
-              ? calculation.error
-              : "Enter a valid positive number to convert."
+            rawValue.trim() === ""
+              ? "Enter a length value to convert."
+              : !calculation.ok
+                ? calculation.error
+                : "Enter a valid positive number to convert."
           }
           copyText={copySummary}
           shareTitle="Length Conversion on ClayTools"

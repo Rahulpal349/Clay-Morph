@@ -11,8 +11,8 @@ import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function RomanNumeralConverter() {
   const [direction, setDirection] = useState<"to-roman" | "to-number">("to-roman");
-  const [numberInput, setNumberInput] = useState("2026");
-  const [romanInput, setRomanInput] = useState("MMXXVI");
+  const [numberInput, setNumberInput] = useState("");
+  const [romanInput, setRomanInput] = useState("");
 
   const calculation = useMemo(() => {
     if (direction === "to-roman") {
@@ -66,17 +66,19 @@ export default function RomanNumeralConverter() {
             type="text"
             inputMode="numeric"
             value={numberInput}
+            placeholder="e.g. 2026"
             onChange={(e) => setNumberInput(e.target.value)}
-            error={!calculation.ok ? calculation.error : undefined}
+            error={numberInput.trim() !== "" && !calculation.ok ? calculation.error : undefined}
           />
         ) : (
           <InputField
             label="Roman Numeral (I, V, X, L, C, D, M)"
             type="text"
             value={romanInput}
+            placeholder="e.g. MMXXVI"
             onChange={(e) => setRomanInput(e.target.value.toUpperCase())}
             className="uppercase"
-            error={!calculation.ok ? calculation.error : undefined}
+            error={romanInput.trim() !== "" && !calculation.ok ? calculation.error : undefined}
           />
         )}
 
@@ -105,12 +107,16 @@ export default function RomanNumeralConverter() {
         <ResultCard
           title={direction === "to-roman" ? "Roman Numeral" : "Decimal Number"}
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            (direction === "to-roman" ? numberInput : romanInput).trim() === ""
+              ? "Enter a value to convert."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={calculation.ok ? calculation.primary : ""}
           onReset={() => {
             setDirection("to-roman");
-            setNumberInput("2026");
-            setRomanInput("MMXXVI");
+            setNumberInput("");
+            setRomanInput("");
           }}
           primaryDisplay={
             calculation.ok ? (

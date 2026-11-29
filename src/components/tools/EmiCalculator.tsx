@@ -4,17 +4,17 @@ import { useMemo, useState } from "react";
 import { Landmark } from "lucide-react";
 import { calculateEmi } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function EmiCalculator() {
-  const [principal, setPrincipal] = useState("500000");
-  const [rate, setRate] = useState("8.5");
+  const [principal, setPrincipal] = useState("");
+  const [rate, setRate] = useState("");
   const [tenureUnit, setTenureUnit] = useState<"years" | "months">("years");
-  const [tenureVal, setTenureVal] = useState("5");
+  const [tenureVal, setTenureVal] = useState("");
 
   const cPrincipal = validateNumberInput(principal, { label: "Loan Amount", allowNegative: false, allowZero: false });
   const cRate = validateNumberInput(rate, { label: "Annual Interest Rate (%)", min: 0, max: 60 });
@@ -24,6 +24,7 @@ export default function EmiCalculator() {
     max: tenureUnit === "years" ? 50 : 600,
     integerOnly: tenureUnit === "months",
   });
+  const isEmpty = principal.trim() === "" || rate.trim() === "" || tenureVal.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cPrincipal.valid || cPrincipal.value === undefined) return { ok: false as const, error: cPrincipal.error ?? "" };
@@ -45,18 +46,20 @@ export default function EmiCalculator() {
           type="text"
           inputMode="decimal"
           value={principal}
+          placeholder="e.g. 500000"
           onChange={(e) => setPrincipal(e.target.value)}
           leftIcon={<Landmark className="h-4 w-4" aria-hidden="true" />}
-          error={!cPrincipal.valid ? cPrincipal.error : undefined}
+          error={getVisibleError(principal, !cPrincipal.valid ? cPrincipal.error : undefined)}
         />
         <InputField
           label="Annual Interest Rate (%)"
           type="text"
           inputMode="decimal"
           value={rate}
+          placeholder="e.g. 8.5"
           onChange={(e) => setRate(e.target.value)}
           unitBadge="% p.a."
-          error={!cRate.valid ? cRate.error : undefined}
+          error={getVisibleError(rate, !cRate.valid ? cRate.error : undefined)}
         />
         <div>
           <div className="mb-1.5 flex items-center justify-between">
@@ -70,9 +73,7 @@ export default function EmiCalculator() {
                   type="button"
                   onClick={() => setTenureUnit(unit)}
                   className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-extrabold capitalize ${
-                    tenureUnit === unit
-                      ? "bg-[#7C5CFC] text-white"
-                      : "text-[#6D688A] dark:text-[#A8A2CA]"
+                    tenureUnit === unit ? "bg-[#7C5CFC] text-white" : "text-[#6D688A] dark:text-[#A8A2CA]"
                   }`}
                 >
                   {unit}
@@ -86,9 +87,10 @@ export default function EmiCalculator() {
             type="text"
             inputMode="decimal"
             value={tenureVal}
+            placeholder={tenureUnit === "years" ? "e.g. 5" : "e.g. 60"}
             onChange={(e) => setTenureVal(e.target.value)}
             unitBadge={tenureUnit}
-            error={!cTenure.valid ? cTenure.error : undefined}
+            error={getVisibleError(tenureVal, !cTenure.valid ? cTenure.error : undefined)}
           />
         </div>
       </ClayCard>
@@ -97,17 +99,21 @@ export default function EmiCalculator() {
         <ResultCard
           title="Monthly EMI"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter loan amount, interest rate, and tenure to compute monthly EMI."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Monthly EMI: ${formatNumber(calculation.monthlyEmi, { maximumFractionDigits: 2 })} | Total Interest: ${formatNumber(calculation.totalInterest, { maximumFractionDigits: 2 })} | Total Payable: ${formatNumber(calculation.totalPayment, { maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setPrincipal("500000");
-            setRate("8.5");
+            setPrincipal("");
+            setRate("");
             setTenureUnit("years");
-            setTenureVal("5");
+            setTenureVal("");
           }}
           badge={
             calculation.ok && (
@@ -143,7 +149,6 @@ export default function EmiCalculator() {
         >
           {calculation.ok && (
             <div className="space-y-4">
-              {/* Principal vs Interest split bar */}
               <div className="rounded-2xl bg-[#F8F6FF] p-3.5 dark:bg-[#1B1735]">
                 <div className="mb-1.5 flex justify-between text-xs font-extrabold">
                   <span className="text-[#6246EA] dark:text-[#C4B5FD]">

@@ -8,7 +8,7 @@ import {
   convertTemperature,
 } from "@/lib/calculators/converters";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -16,7 +16,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function TemperatureConverter() {
-  const [rawVal, setRawVal] = useState("25");
+  const [rawVal, setRawVal] = useState("");
   const [from, setFrom] = useState<TempUnit>("c");
   const [to, setTo] = useState<TempUnit>("f");
 
@@ -42,10 +42,11 @@ export default function TemperatureConverter() {
           type="text"
           inputMode="decimal"
           value={rawVal}
+          placeholder="e.g. 25"
           onChange={(e) => setRawVal(e.target.value)}
           leftIcon={<Thermometer className="h-4 w-4" aria-hidden="true" />}
           unitBadge={fromMeta.symbol}
-          error={!parsed.valid ? parsed.error : undefined}
+          error={getVisibleError(rawVal, !parsed.valid ? parsed.error : undefined)}
         />
 
         <div className="flex flex-wrap gap-1.5">
@@ -102,14 +103,18 @@ export default function TemperatureConverter() {
         <ResultCard
           title="Converted Temperature"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            rawVal.trim() === ""
+              ? "Enter a temperature value to convert across scales."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `${rawVal} ${fromMeta.symbol} = ${formatNumber(calculation.converted)} ${toMeta.symbol}`
               : ""
           }
           onReset={() => {
-            setRawVal("25");
+            setRawVal("");
             setFrom("c");
             setTo("f");
           }}

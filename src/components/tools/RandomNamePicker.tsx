@@ -8,22 +8,11 @@ import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
-const DEFAULT_NAMES = `Alex
-Maya
-Jordan
-Priya
-Liam
-Sofia`;
-
 export default function RandomNamePicker() {
-  const [rawList, setRawList] = useState(DEFAULT_NAMES);
+  const [rawList, setRawList] = useState("");
   const [winnerCount, setWinnerCount] = useState("1");
   const [excludeWinner, setExcludeWinner] = useState(false);
-  const [result, setResult] = useState<ReturnType<typeof pickRandomNames>>({
-    ok: true,
-    winners: ["Maya"],
-    poolSize: 6,
-  });
+  const [result, setResult] = useState<ReturnType<typeof pickRandomNames> | null>(null);
 
   const handlePick = () => {
     const res = pickRandomNames(rawList, Number(winnerCount) || 1);
@@ -56,11 +45,10 @@ export default function RandomNamePicker() {
 
         <InputField
           label="Number of Winners"
-          type="number"
-          min={1}
-          max={50}
+          type="text"
+          inputMode="numeric"
           value={winnerCount}
-          onChange={(e) => setWinnerCount(e.target.value)}
+          onChange={(e) => setWinnerCount(e.target.value.replace(/\D/g, ""))}
         />
 
         <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-[#F8F6FF] p-3 text-xs font-extrabold text-[#4F4A6D] dark:bg-[#1B1735] dark:text-[#C5BFE3]">
@@ -84,23 +72,27 @@ export default function RandomNamePicker() {
       <div className="md:col-span-7">
         <ResultCard
           title="Selected Winner"
-          hasError={!result.ok}
-          emptyMessage={!result.ok ? result.error : ""}
-          copyText={result.ok ? result.winners.join(", ") : ""}
+          hasError={!result || !result.ok}
+          emptyMessage={
+            !result
+              ? "Add names on the left and click Pick Random Winner."
+              : (!result.ok ? result.error : "")
+          }
+          copyText={result && result.ok ? result.winners.join(", ") : ""}
           onReset={() => {
-            setRawList(DEFAULT_NAMES);
+            setRawList("");
             setWinnerCount("1");
-            setResult({ ok: true, winners: ["Maya"], poolSize: 6 });
+            setResult(null);
           }}
           badge={
-            result.ok && (
+            result && result.ok && (
               <span className="rounded-full bg-[#F4E8FF] px-3 py-1 text-xs font-extrabold text-[#7E22CE] dark:bg-[#3A2252] dark:text-[#D8B4FE]">
                 Pool: {result.poolSize} entries
               </span>
             )
           }
           primaryDisplay={
-            result.ok ? <span>🎉 {result.winners.join(", ")}</span> : "—"
+            result && result.ok ? <span>🎉 {result.winners.join(", ")}</span> : "—"
           }
         />
       </div>

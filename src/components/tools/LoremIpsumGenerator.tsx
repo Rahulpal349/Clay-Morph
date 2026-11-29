@@ -25,11 +25,10 @@ export default function LoremIpsumGenerator() {
 
         <InputField
           label="Quantity (1–50)"
-          type="number"
-          min={1}
-          max={50}
+          type="text"
+          inputMode="numeric"
           value={count}
-          onChange={(e) => setCount(e.target.value)}
+          onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))}
         />
 
         <div className="flex flex-wrap gap-2">

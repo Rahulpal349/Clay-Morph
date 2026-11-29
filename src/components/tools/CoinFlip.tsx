@@ -9,13 +9,9 @@ import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function CoinFlip() {
   const [count, setCount] = useState(1);
-  const [flipOutcome, setFlipOutcome] = useState(() => ({
-    heads: 1,
-    tails: 0,
-    results: ["Heads"] as Array<"Heads" | "Tails">,
-  }));
+  const [flipOutcome, setFlipOutcome] = useState<ReturnType<typeof flipCoins> | null>(null);
   const [history, setHistory] = useState<{ heads: number; tails: number }>({
-    heads: 1,
+    heads: 0,
     tails: 0,
   });
 
@@ -81,30 +77,38 @@ export default function CoinFlip() {
       <div className="md:col-span-7">
         <ResultCard
           title="Flip Outcome"
-          copyText={flipOutcome.results.join(", ")}
+          hasError={!flipOutcome}
+          emptyMessage="Click Flip Coin to toss."
+          copyText={flipOutcome ? flipOutcome.results.join(", ") : ""}
           onReset={() => {
             setCount(1);
-            setFlipOutcome({ heads: 1, tails: 0, results: ["Heads"] });
+            setFlipOutcome(null);
             setHistory({ heads: 0, tails: 0 });
           }}
           badge={
-            <span className="rounded-full bg-[#FFF5D6] px-3 py-1 text-xs font-extrabold text-[#B45309] dark:bg-[#45381B] dark:text-[#FDE047]">
-              {flipOutcome.heads}H / {flipOutcome.tails}T
-            </span>
-          }
-          primaryDisplay={
-            flipOutcome.results.length === 1 ? (
-              <span>
-                {flipOutcome.results[0] === "Heads" ? "🪙 Heads!" : "✨ Tails!"}
-              </span>
-            ) : (
-              <span>
-                {flipOutcome.heads} Heads, {flipOutcome.tails} Tails
+            flipOutcome && (
+              <span className="rounded-full bg-[#FFF5D6] px-3 py-1 text-xs font-extrabold text-[#B45309] dark:bg-[#45381B] dark:text-[#FDE047]">
+                {flipOutcome.heads}H / {flipOutcome.tails}T
               </span>
             )
           }
+          primaryDisplay={
+            flipOutcome ? (
+              flipOutcome.results.length === 1 ? (
+                <span>
+                  {flipOutcome.results[0] === "Heads" ? "🪙 Heads!" : "✨ Tails!"}
+                </span>
+              ) : (
+                <span>
+                  {flipOutcome.heads} Heads, {flipOutcome.tails} Tails
+                </span>
+              )
+            ) : (
+              "—"
+            )
+          }
         >
-          {flipOutcome.results.length > 1 && (
+          {flipOutcome && flipOutcome.results.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {flipOutcome.results.map((side, idx) => (
                 <span

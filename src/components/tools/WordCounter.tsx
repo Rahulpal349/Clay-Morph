@@ -7,11 +7,8 @@ import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 
-const SAMPLE_TEXT =
-  "ClayTools helps you count words, measure reading time, and polish drafts quickly — right inside your browser with complete privacy.";
-
 export default function WordCounter() {
-  const [text, setText] = useState(SAMPLE_TEXT);
+  const [text, setText] = useState("");
   const stats = useMemo(() => analyzeText(text), [text]);
 
   return (

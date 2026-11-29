@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { InputField } from "@/components/ui/InputField";
 
 export default function ColorConverter() {
-  const [hexInput, setHexInput] = useState("#7C5CFC");
+  const [hexInput, setHexInput] = useState("");
 
   const parsed = useMemo(() => parseHexColor(hexInput), [hexInput]);
   const color = parsed.ok ? parsed.color : null;
@@ -42,9 +42,10 @@ export default function ColorConverter() {
             <InputField
               label="HEX Code"
               value={hexInput}
+              placeholder="e.g. #7C5CFC"
               onChange={(e) => setHexInput(e.target.value)}
               leftIcon={<Palette className="h-4 w-4" aria-hidden="true" />}
-              error={!parsed.ok ? parsed.error : undefined}
+              error={hexInput.trim() !== "" && !parsed.ok ? parsed.error : undefined}
             />
           </div>
         </div>

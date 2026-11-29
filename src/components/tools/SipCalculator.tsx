@@ -4,20 +4,21 @@ import { useMemo, useState } from "react";
 import { Coins } from "lucide-react";
 import { calculateSip } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function SipCalculator() {
-  const [monthly, setMonthly] = useState("5000");
-  const [rate, setRate] = useState("12");
-  const [years, setYears] = useState("10");
+  const [monthly, setMonthly] = useState("");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
 
   const cM = validateNumberInput(monthly, { label: "Monthly SIP", allowNegative: false, allowZero: false });
   const cR = validateNumberInput(rate, { label: "Expected Return (%)", allowNegative: false, max: 100 });
   const cY = validateNumberInput(years, { label: "Time Period (Years)", min: 1, max: 60 });
+  const isEmpty = monthly.trim() === "" || rate.trim() === "" || years.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cM.valid || cM.value === undefined) return { ok: false as const, error: cM.error ?? "" };
@@ -37,27 +38,30 @@ export default function SipCalculator() {
           type="text"
           inputMode="decimal"
           value={monthly}
+          placeholder="e.g. 5000"
           onChange={(e) => setMonthly(e.target.value)}
           leftIcon={<Coins className="h-4 w-4" aria-hidden="true" />}
-          error={!cM.valid ? cM.error : undefined}
+          error={getVisibleError(monthly, !cM.valid ? cM.error : undefined)}
         />
         <InputField
           label="Expected Return Rate (% p.a.)"
           type="text"
           inputMode="decimal"
           value={rate}
+          placeholder="e.g. 12"
           onChange={(e) => setRate(e.target.value)}
           unitBadge="%"
-          error={!cR.valid ? cR.error : undefined}
+          error={getVisibleError(rate, !cR.valid ? cR.error : undefined)}
         />
         <InputField
           label="Investment Duration (Years)"
           type="text"
           inputMode="decimal"
           value={years}
+          placeholder="e.g. 10"
           onChange={(e) => setYears(e.target.value)}
           unitBadge="yrs"
-          error={!cY.valid ? cY.error : undefined}
+          error={getVisibleError(years, !cY.valid ? cY.error : undefined)}
         />
       </ClayCard>
 
@@ -65,16 +69,20 @@ export default function SipCalculator() {
         <ResultCard
           title="Estimated SIP Corpus"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter monthly investment, expected return, and duration."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Total Value: ${formatNumber(calculation.futureValue, { maximumFractionDigits: 0 })} | Invested: ${formatNumber(calculation.investedAmount, { maximumFractionDigits: 0 })} | Est. Returns: ${formatNumber(calculation.estimatedReturns, { maximumFractionDigits: 0 })}`
               : ""
           }
           onReset={() => {
-            setMonthly("5000");
-            setRate("12");
-            setYears("10");
+            setMonthly("");
+            setRate("");
+            setYears("");
           }}
           badge={
             calculation.ok && (

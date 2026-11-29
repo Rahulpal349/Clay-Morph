@@ -4,27 +4,28 @@ import { useMemo, useState } from "react";
 import { Users, Utensils } from "lucide-react";
 import { calculateTip } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
 import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function TipCalculator() {
-  const [bill, setBill] = useState("85.50");
-  const [tipPct, setTipPct] = useState("18");
-  const [people, setPeople] = useState("2");
+  const [bill, setBill] = useState("");
+  const [tipPct, setTipPct] = useState("");
+  const [people, setPeople] = useState("1");
   const [roundUp, setRoundUp] = useState(false);
 
   const cBill = validateNumberInput(bill, { label: "Bill Amount", allowNegative: false });
-  const cTip = validateNumberInput(tipPct, { label: "Tip %", allowNegative: false, max: 200 });
+  const cTip = validateNumberInput(tipPct || "0", { label: "Tip %", required: false, allowNegative: false, max: 200 });
   const cPeople = validateNumberInput(people, { label: "People", integerOnly: true, min: 1, max: 100 });
+  const isEmpty = bill.trim() === "" || people.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cBill.valid || cBill.value === undefined) return { ok: false as const, error: cBill.error ?? "" };
-    if (!cTip.valid || cTip.value === undefined) return { ok: false as const, error: cTip.error ?? "" };
+    if (!cTip.valid) return { ok: false as const, error: cTip.error ?? "" };
     if (!cPeople.valid || cPeople.value === undefined) return { ok: false as const, error: cPeople.error ?? "" };
-    return calculateTip(cBill.value, cTip.value, cPeople.value, roundUp);
+    return calculateTip(cBill.value, cTip.value ?? 0, cPeople.value, roundUp);
   }, [cBill, cTip, cPeople, roundUp]);
 
   return (
@@ -39,9 +40,10 @@ export default function TipCalculator() {
           type="text"
           inputMode="decimal"
           value={bill}
+          placeholder="e.g. 85.50"
           onChange={(e) => setBill(e.target.value)}
           leftIcon={<Utensils className="h-4 w-4" aria-hidden="true" />}
-          error={!cBill.valid ? cBill.error : undefined}
+          error={getVisibleError(bill, !cBill.valid ? cBill.error : undefined)}
         />
 
         <div>
@@ -50,9 +52,10 @@ export default function TipCalculator() {
             type="text"
             inputMode="decimal"
             value={tipPct}
+            placeholder="e.g. 18"
             onChange={(e) => setTipPct(e.target.value)}
             unitBadge="%"
-            error={!cTip.valid ? cTip.error : undefined}
+            error={getVisibleError(tipPct, !cTip.valid ? cTip.error : undefined)}
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {["10", "15", "18", "20", "25"].map((pct) => (
@@ -77,9 +80,10 @@ export default function TipCalculator() {
           type="text"
           inputMode="numeric"
           value={people}
+          placeholder="e.g. 2"
           onChange={(e) => setPeople(e.target.value)}
           leftIcon={<Users className="h-4 w-4" aria-hidden="true" />}
-          error={!cPeople.valid ? cPeople.error : undefined}
+          error={getVisibleError(people, !cPeople.valid ? cPeople.error : undefined)}
         />
 
         <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-[#F8F6FF] p-3 text-xs font-extrabold text-[#4F4A6D] dark:bg-[#1B1735] dark:text-[#C5BFE3]">
@@ -97,16 +101,20 @@ export default function TipCalculator() {
         <ResultCard
           title="Per Person Total"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter your bill amount and tip percentage to calculate."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Total: ${formatNumber(calculation.totalAmount, { maximumFractionDigits: 2 })} | Tip: ${formatNumber(calculation.tipAmount, { maximumFractionDigits: 2 })} | Per person (${people}): ${formatNumber(calculation.perPerson, { maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setBill("85.50");
-            setTipPct("18");
-            setPeople("2");
+            setBill("");
+            setTipPct("");
+            setPeople("1");
             setRoundUp(false);
           }}
           badge={

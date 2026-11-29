@@ -28,25 +28,25 @@ export function UnitSelect({
   const selectId = id ?? generatedId;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={selectId}
-          className="text-sm font-extrabold text-[#2D294E] dark:text-[#EAE6FF]"
+          className="truncate text-sm font-extrabold text-[#2D294E] dark:text-[#EAE6FF]"
         >
           {label}
         </label>
         {hint && (
-          <span className="text-xs font-semibold text-[#847FA1] dark:text-[#9D97C4]">
+          <span className="shrink-0 text-xs font-semibold text-[#847FA1] dark:text-[#9D97C4]">
             {hint}
           </span>
         )}
       </div>
 
-      <div className="clay-input relative flex items-center">
+      <div className="clay-input relative flex min-w-0 items-center">
         <select
           id={selectId}
-          className={`w-full cursor-pointer appearance-none bg-transparent py-2.5 pr-10 pl-3.5 text-base font-bold text-[#1E1B3A] focus:outline-none dark:text-white ${className}`}
+          className={`w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2.5 pr-9 pl-3 text-sm font-bold text-[#1E1B3A] focus:outline-none sm:text-base dark:text-white ${className}`}
           {...props}
         >
           {options.map((opt) => (
@@ -61,7 +61,7 @@ export function UnitSelect({
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#7C5CFC]"
+          className="pointer-events-none absolute right-3 h-4 w-4 text-[#7C5CFC]"
         />
       </div>
     </div>

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Fuel } from "lucide-react";
 import { calculateFuelCost } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -12,15 +12,16 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function FuelCostCalculator() {
-  const [distance, setDistance] = useState("350");
+  const [distance, setDistance] = useState("");
   const [distanceUnit, setDistanceUnit] = useState<"km" | "mi">("km");
-  const [efficiency, setEfficiency] = useState("15");
+  const [efficiency, setEfficiency] = useState("");
   const [efficiencyMode, setEfficiencyMode] = useState<"km-per-l" | "l-per-100km" | "mpg">("km-per-l");
-  const [price, setPrice] = useState("1.65");
+  const [price, setPrice] = useState("");
 
   const cDist = validateNumberInput(distance, { label: "Distance", allowNegative: false });
   const cEff = validateNumberInput(efficiency, { label: "Fuel Efficiency", allowNegative: false, allowZero: false });
   const cPrice = validateNumberInput(price, { label: "Fuel Price", allowNegative: false });
+  const isEmpty = distance.trim() === "" || efficiency.trim() === "" || price.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cDist.valid || cDist.value === undefined) return { ok: false as const, error: cDist.error ?? "" };
@@ -31,32 +32,35 @@ export default function FuelCostCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Trip &amp; Efficiency
         </h2>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="col-span-2">
+        <div className="grid grid-cols-12 gap-2.5">
+          <div className="col-span-8">
             <InputField
               label="Trip Distance"
               type="text"
               inputMode="decimal"
               value={distance}
+              placeholder="e.g. 350"
               onChange={(e) => setDistance(e.target.value)}
               leftIcon={<Fuel className="h-4 w-4" aria-hidden="true" />}
-              error={!cDist.valid ? cDist.error : undefined}
+              error={getVisibleError(distance, !cDist.valid ? cDist.error : undefined)}
             />
           </div>
-          <UnitSelect
-            label="Unit"
-            value={distanceUnit}
-            options={[
-              { value: "km", label: "km" },
-              { value: "mi", label: "miles" },
-            ]}
-            onChange={(e) => setDistanceUnit(e.target.value as "km" | "mi")}
-          />
+          <div className="col-span-4">
+            <UnitSelect
+              label="Unit"
+              value={distanceUnit}
+              options={[
+                { value: "km", label: "km" },
+                { value: "mi", label: "miles" },
+              ]}
+              onChange={(e) => setDistanceUnit(e.target.value as "km" | "mi")}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -65,8 +69,9 @@ export default function FuelCostCalculator() {
             type="text"
             inputMode="decimal"
             value={efficiency}
+            placeholder="e.g. 15"
             onChange={(e) => setEfficiency(e.target.value)}
-            error={!cEff.valid ? cEff.error : undefined}
+            error={getVisibleError(efficiency, !cEff.valid ? cEff.error : undefined)}
           />
           <UnitSelect
             label="Metric"
@@ -87,27 +92,32 @@ export default function FuelCostCalculator() {
           type="text"
           inputMode="decimal"
           value={price}
+          placeholder="e.g. 1.65"
           onChange={(e) => setPrice(e.target.value)}
-          error={!cPrice.valid ? cPrice.error : undefined}
+          error={getVisibleError(price, !cPrice.valid ? cPrice.error : undefined)}
         />
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Estimated Trip Fuel Cost"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter distance, vehicle efficiency, and fuel price."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Fuel Cost: ${formatNumber(calculation.totalCost, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | Fuel Needed: ${formatNumber(calculation.fuelNeededLiters, { maximumFractionDigits: 2 })} L (${formatNumber(calculation.fuelNeededGallons, { maximumFractionDigits: 2 })} gal)`
               : ""
           }
           onReset={() => {
-            setDistance("350");
+            setDistance("");
             setDistanceUnit("km");
-            setEfficiency("15");
+            setEfficiency("");
             setEfficiencyMode("km-per-l");
-            setPrice("1.65");
+            setPrice("");
           }}
           primaryDisplay={
             calculation.ok ? (
@@ -123,9 +133,7 @@ export default function FuelCostCalculator() {
             calculation.ok && (
               <span>
                 Fuel required:{" "}
-                <strong>
-                  {formatNumber(calculation.fuelNeededLiters, { maximumFractionDigits: 2 })} L
-                </strong>{" "}
+                <strong>{formatNumber(calculation.fuelNeededLiters, { maximumFractionDigits: 2 })} L</strong>{" "}
                 ({formatNumber(calculation.fuelNeededGallons, { maximumFractionDigits: 2 })} gal) •{" "}
                 {formatNumber(calculation.costPerDistanceUnit, { minimumFractionDigits: 2, maximumFractionDigits: 3 })} / {distanceUnit}
               </span>

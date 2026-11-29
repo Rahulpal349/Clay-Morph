@@ -10,7 +10,7 @@ import {
   fetchExchangeRates,
 } from "@/lib/calculators/currency";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -18,7 +18,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { UnitSelect } from "@/components/ui/UnitSelect";
 
 export default function CurrencyConverter() {
-  const [amount, setAmount] = useState("100");
+  const [amount, setAmount] = useState("");
   const [fromCode, setFromCode] = useState("USD");
   const [toCode, setToCode] = useState("EUR");
   const [snapshot, setSnapshot] = useState<ExchangeRatesSnapshot>({
@@ -96,10 +96,11 @@ export default function CurrencyConverter() {
           type="text"
           inputMode="decimal"
           value={amount}
+          placeholder="e.g. 100"
           onChange={(e) => setAmount(e.target.value)}
           leftIcon={<Coins className="h-4 w-4" aria-hidden="true" />}
           unitBadge={fromCode}
-          error={!parsed.valid ? parsed.error : undefined}
+          error={getVisibleError(amount, !parsed.valid ? parsed.error : undefined)}
         />
 
         <UnitSelect
@@ -135,14 +136,18 @@ export default function CurrencyConverter() {
         <ResultCard
           title="Converted Amount"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            amount.trim() === ""
+              ? "Enter an amount to convert between currencies."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `${amount} ${fromCode} = ${formatNumber(calculation.converted, { maximumFractionDigits: 4 })} ${toCode}`
               : ""
           }
           onReset={() => {
-            setAmount("100");
+            setAmount("");
             setFromCode("USD");
             setToCode("EUR");
           }}

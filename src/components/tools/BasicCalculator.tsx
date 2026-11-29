@@ -16,7 +16,7 @@ const KEYPAD = [
 ];
 
 export default function BasicCalculator() {
-  const [expression, setExpression] = useState("125 + 48 * 2");
+  const [expression, setExpression] = useState("");
   const [history, setHistory] = useState<Array<{ expr: string; result: string }>>([]);
 
   const liveEval = evaluateMathExpression(expression);
@@ -61,9 +61,11 @@ export default function BasicCalculator() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleEvaluate]);
 
-  const displayResult = liveEval.ok
-    ? formatNumber(liveEval.value, { maximumFractionDigits: 10 })
-    : "—";
+  const displayResult = expression.trim() === ""
+    ? "0"
+    : liveEval.ok
+      ? formatNumber(liveEval.value, { maximumFractionDigits: 10 })
+      : "—";
 
   return (
     <div className="grid gap-6 md:grid-cols-12">

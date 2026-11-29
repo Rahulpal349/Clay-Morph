@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Briefcase } from "lucide-react";
 import { SalaryBasis, calculateSalaryBreakdown } from "@/lib/calculators/finance";
 import { formatNumber } from "@/lib/format";
-import { validateNumberInput } from "@/lib/validation";
+import { getVisibleError, validateNumberInput } from "@/lib/validation";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { InputField } from "@/components/ui/InputField";
@@ -21,7 +21,7 @@ const BASIS_OPTIONS = [
 ];
 
 export default function SalaryCalculator() {
-  const [amount, setAmount] = useState("35");
+  const [amount, setAmount] = useState("");
   const [basis, setBasis] = useState<SalaryBasis>("hourly");
   const [hoursPerWeek, setHoursPerWeek] = useState("40");
   const [weeksPerYear, setWeeksPerYear] = useState("52");
@@ -29,6 +29,7 @@ export default function SalaryCalculator() {
   const cAmt = validateNumberInput(amount, { label: "Wage Amount", allowNegative: false });
   const cHrs = validateNumberInput(hoursPerWeek, { label: "Hours/Week", min: 1, max: 168 });
   const cWks = validateNumberInput(weeksPerYear, { label: "Weeks/Year", min: 1, max: 52 });
+  const isEmpty = amount.trim() === "";
 
   const calculation = useMemo(() => {
     if (!cAmt.valid || cAmt.value === undefined) return { ok: false as const, error: cAmt.error ?? "" };
@@ -39,7 +40,7 @@ export default function SalaryCalculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-12">
-      <ClayCard className="md:col-span-5 space-y-4">
+      <ClayCard className="md:col-span-6 space-y-4">
         <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
           Pay Schedule
         </h2>
@@ -48,9 +49,10 @@ export default function SalaryCalculator() {
           type="text"
           inputMode="decimal"
           value={amount}
+          placeholder="e.g. 35"
           onChange={(e) => setAmount(e.target.value)}
           leftIcon={<Briefcase className="h-4 w-4" aria-hidden="true" />}
-          error={!cAmt.valid ? cAmt.error : undefined}
+          error={getVisibleError(amount, !cAmt.valid ? cAmt.error : undefined)}
         />
         <UnitSelect
           label="Pay Frequency"
@@ -65,7 +67,7 @@ export default function SalaryCalculator() {
             inputMode="decimal"
             value={hoursPerWeek}
             onChange={(e) => setHoursPerWeek(e.target.value)}
-            error={!cHrs.valid ? cHrs.error : undefined}
+            error={getVisibleError(hoursPerWeek, !cHrs.valid ? cHrs.error : undefined)}
           />
           <InputField
             label="Weeks / Year"
@@ -73,23 +75,27 @@ export default function SalaryCalculator() {
             inputMode="decimal"
             value={weeksPerYear}
             onChange={(e) => setWeeksPerYear(e.target.value)}
-            error={!cWks.valid ? cWks.error : undefined}
+            error={getVisibleError(weeksPerYear, !cWks.valid ? cWks.error : undefined)}
           />
         </div>
       </ClayCard>
 
-      <div className="md:col-span-7">
+      <div className="md:col-span-6">
         <ResultCard
           title="Annualized Salary"
           hasError={!calculation.ok}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Enter a wage or salary amount to convert across pay periods."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             calculation.ok
               ? `Annual: ${formatNumber(calculation.annual, { maximumFractionDigits: 2 })} | Monthly: ${formatNumber(calculation.monthly, { maximumFractionDigits: 2 })} | Hourly: ${formatNumber(calculation.hourly, { maximumFractionDigits: 2 })}`
               : ""
           }
           onReset={() => {
-            setAmount("35");
+            setAmount("");
             setBasis("hourly");
             setHoursPerWeek("40");
             setWeeksPerYear("52");

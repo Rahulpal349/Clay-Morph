@@ -12,10 +12,11 @@ import { ResultCard } from "@/components/ui/ResultCard";
 
 export default function DateDifferenceCalculator() {
   const todayIso = useMemo(() => getTodayLocalIso(), []);
-  const [startDate, setStartDate] = useState("2026-01-01");
+  const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState(todayIso);
   const [includeEnd, setIncludeEnd] = useState(false);
 
+  const isEmpty = startDate.trim() === "" || endDate.trim() === "";
   const calculation = useMemo(
     () => calculateDateDifference(startDate, endDate, includeEnd),
     [startDate, endDate, includeEnd]
@@ -58,14 +59,18 @@ export default function DateDifferenceCalculator() {
         <ResultCard
           title="Time Between Dates"
           hasError={!res}
-          emptyMessage={!calculation.ok ? calculation.error : ""}
+          emptyMessage={
+            isEmpty
+              ? "Select both start and end dates to calculate the exact duration."
+              : (!calculation.ok ? calculation.error : "")
+          }
           copyText={
             res
               ? `${pluralize(res.years, "year")}, ${pluralize(res.months, "month")}, ${pluralize(res.days, "day")} (${formatInteger(res.totalDays)} total days, ${formatInteger(res.weekdaysCount)} weekdays)`
               : ""
           }
           onReset={() => {
-            setStartDate("2026-01-01");
+            setStartDate("");
             setEndDate(getTodayLocalIso());
             setIncludeEnd(false);
           }}

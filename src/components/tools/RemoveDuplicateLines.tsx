@@ -5,16 +5,8 @@ import { removeDuplicateLines } from "@/lib/calculators/text";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 
-const DEFAULT_LINES = `apple
-banana
-apple
-cherry
-Banana
-date
-cherry`;
-
 export default function RemoveDuplicateLines() {
-  const [text, setText] = useState(DEFAULT_LINES);
+  const [text, setText] = useState("");
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [trimLines, setTrimLines] = useState(true);
   const [removeEmpty, setRemoveEmpty] = useState(true);
@@ -67,6 +59,7 @@ export default function RemoveDuplicateLines() {
             id="dedupe-in"
             rows={8}
             value={text}
+            placeholder="Paste lines here (one item per line)..."
             onChange={(e) => setText(e.target.value)}
             className="clay-input w-full resize-y p-3.5 font-mono text-sm font-semibold text-[#1E1B3A] dark:text-white"
           />
