@@ -115,15 +115,34 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   const [swReady, setSwReady] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
-  // Register Service Worker and wire browser PWA install lifecycle events
+  // Register Service Worker in production; in dev mode clean up old SW/caches so HMR never serves stale UI
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .then(() => setSwReady(true))
-        .catch(() => {
-          // Service worker registration unsupported or blocked
-        });
+      if (process.env.NODE_ENV === "production") {
+        navigator.serviceWorker
+          .register("/sw.js", { scope: "/" })
+          .then(() => setSwReady(true))
+          .catch(() => {
+            // Service worker registration unsupported or blocked
+          });
+      } else {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => {});
+        if ("caches" in window) {
+          caches
+            .keys()
+            .then((keys) =>
+              Promise.all(
+                keys
+                  .filter((k) => k.startsWith("claytools-"))
+                  .map((k) => caches.delete(k))
+              )
+            )
+            .catch(() => {});
+        }
+      }
     }
 
     const handleBeforeInstall = (e: Event) => {
