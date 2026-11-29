@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SITE_CONFIG } from "@/config/site.config";
 import { ClayProvider } from "@/components/providers/ClayProvider";
+import { PwaProvider } from "@/components/pwa/PwaProvider";
 import { DesktopNavbar } from "@/components/layout/DesktopNavbar";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { Footer } from "@/components/layout/Footer";
@@ -16,11 +17,20 @@ const nunito = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
+  applicationName: SITE_CONFIG.name,
   title: {
     default: `${SITE_CONFIG.name} — Free, Fast Everyday Calculators & Converters`,
     template: `%s`,
   },
   description: SITE_CONFIG.description,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: SITE_CONFIG.name,
+  },
+  formatDetection: {
+    telephone: false,
+  },
   openGraph: {
     title: `${SITE_CONFIG.name} — Free, Fast Everyday Calculators & Converters`,
     description: SITE_CONFIG.description,
@@ -78,14 +88,16 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ClayProvider>
-          <div className="relative flex min-h-screen flex-col">
-            <DesktopNavbar />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-            <MobileBottomNav />
-          </div>
+          <PwaProvider>
+            <div className="relative flex min-h-screen flex-col">
+              <DesktopNavbar />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+              <MobileBottomNav />
+            </div>
+          </PwaProvider>
         </ClayProvider>
       </body>
     </html>

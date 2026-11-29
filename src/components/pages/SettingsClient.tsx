@@ -3,6 +3,8 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  CheckCircle2,
+  Download,
   Heart,
   History,
   Info,
@@ -10,11 +12,13 @@ import {
   Moon,
   Ruler,
   Shield,
+  Smartphone,
   Sun,
   Trash2,
 } from "lucide-react";
 import { clearAllToolPreferences } from "@/lib/storage";
 import { useClay } from "@/components/providers/ClayProvider";
+import { usePwa } from "@/components/pwa/PwaProvider";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
 
@@ -29,6 +33,8 @@ export function SettingsClient() {
     clearAllFavorites,
     clearAllRecentTools,
   } = useClay();
+  const { canInstall, isInstalled, isIos, swReady, isOnline, promptInstall } =
+    usePwa();
 
   return (
     <div className="mx-auto max-w-4xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
@@ -40,6 +46,50 @@ export function SettingsClient() {
       </p>
 
       <div className="mt-6 grid gap-6">
+        {/* Installable Web App (PWA) Card */}
+        <ClayCard>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#ECE8FF] text-[#5537DF] dark:bg-[#2E2759] dark:text-[#C4B5FD]">
+                <Smartphone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">
+                    ClayTools Web App (PWA)
+                  </h2>
+                  <span className="rounded-full bg-[#E4F8EC] px-2.5 py-0.5 text-[11px] font-extrabold text-[#15803D] dark:bg-[#1D3E2E] dark:text-[#86EFAC]">
+                    {swReady ? "Offline Ready" : isOnline ? "Online" : "Offline"}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm font-semibold text-[#5E597B] dark:text-[#B4AED6]">
+                  {isInstalled
+                    ? "ClayTools is running in standalone app mode on your device."
+                    : canInstall
+                      ? "Install ClayTools onto your home screen or desktop for fast offline access."
+                      : isIos
+                        ? "In Safari on iPhone or iPad, tap the Share button and choose Add to Home Screen."
+                        : "Use your browser menu (Install ClayTools / Add to Home screen) to launch ClayTools like a native app."}
+                </p>
+              </div>
+            </div>
+
+            {isInstalled ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4F8EC] px-4 py-2 text-xs font-extrabold text-[#15803D] dark:bg-[#1D3E2E] dark:text-[#86EFAC]">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>Installed</span>
+              </span>
+            ) : canInstall ? (
+              <ClayButton size="sm" onClick={() => void promptInstall()}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Install App</span>
+                </span>
+              </ClayButton>
+            ) : null}
+          </div>
+        </ClayCard>
+
         {/* Theme Selector */}
         <ClayCard>
           <h2 className="text-lg font-black text-[#1E1B3A] dark:text-white">

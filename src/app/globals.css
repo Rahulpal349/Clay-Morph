@@ -317,12 +317,101 @@
   animation: coinShadowBounce 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes diceTumbleA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg) rotateX(0deg);
+  }
+  28% {
+    transform: translate3d(-4px, -22px, 0) scale(1.1) rotate(-140deg) rotateX(170deg);
+  }
+  62% {
+    transform: translate3d(3px, -9px, 0) scale(1.06) rotate(-300deg) rotateX(325deg);
+  }
+  84% {
+    transform: translate3d(0, 3px, 0) scale(0.95) rotate(-366deg) rotateX(360deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(-360deg) rotateX(360deg);
+  }
+}
+
+@keyframes diceTumbleB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg) rotateY(0deg);
+  }
+  28% {
+    transform: translate3d(4px, -24px, 0) scale(1.11) rotate(145deg) rotateY(190deg);
+  }
+  62% {
+    transform: translate3d(-3px, -8px, 0) scale(1.05) rotate(305deg) rotateY(330deg);
+  }
+  84% {
+    transform: translate3d(0, 3px, 0) scale(0.95) rotate(368deg) rotateY(360deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(360deg) rotateY(360deg);
+  }
+}
+
+@keyframes diceOrbitalRoll {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(0, -18px, 0) scale(1.1) rotate(240deg);
+  }
+  70% {
+    transform: translate3d(0, -6px, 0) scale(1.04) rotate(540deg);
+  }
+  88% {
+    transform: translate3d(0, 2px, 0) scale(0.96) rotate(730deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(720deg);
+  }
+}
+
+@keyframes diceSettlePop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-dice-tumble-a {
+  will-change: transform;
+  animation: diceTumbleA 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dice-tumble-b {
+  will-change: transform;
+  animation: diceTumbleB 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dice-orbital {
+  will-change: transform;
+  animation: diceOrbitalRoll 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dice-settle {
+  animation: diceSettlePop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-clay-reveal,
   .animate-heart-pop,
   .animate-coin-heads,
   .animate-coin-tails,
-  .animate-coin-shadow {
+  .animate-coin-shadow,
+  .animate-dice-tumble-a,
+  .animate-dice-tumble-b,
+  .animate-dice-orbital,
+  .animate-dice-settle {
     animation: none;
   }
   .clay-card-interactive,
